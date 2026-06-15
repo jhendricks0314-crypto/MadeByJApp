@@ -1,0 +1,54 @@
+MADE BY J — BUILD-A-BOARD UPDATE
+================================
+
+This bundle mirrors your project's folder structure. Copy each file to the
+matching location in your project (same paths), commit, and let Netlify rebuild.
+
+WHAT'S IN HERE
+--------------
+  build_pages.py                      -> project root (REPLACE existing)
+  README.md                           -> project root (REPLACE existing)
+  netlify/functions/board-config.js   -> NEW file (create this path)
+  netlify/functions/board-upload.js   -> NEW file (create this path)
+  public/build.html                   -> the generated Build-A-Board page
+
+WHERE EACH FILE GOES
+--------------------
+Your project root already has build_pages.py, netlify.toml, package.json, etc.
+Drop these in alongside them so the paths line up:
+
+  your-project/
+    build_pages.py                    <- replace with the one in this bundle
+    README.md                         <- replace with the one in this bundle
+    netlify/
+      functions/
+        board-config.js               <- add (new)
+        board-upload.js               <- add (new)
+    public/
+      build.html                      <- replace (or let build_pages.py make it)
+
+TWO WAYS TO APPLY
+-----------------
+1. RUN THE SCRIPT (recommended): copy build_pages.py + the two functions +
+   README, then run  `python3 build_pages.py`  from your project root. It
+   regenerates public/build.html (and your other pages, unchanged) for you.
+   In this case you can ignore the public/build.html included here.
+
+2. NO PYTHON: copy public/build.html straight into your project's public/
+   folder, plus the two functions and README. The page is already built.
+
+ONLY build.html CHANGED among the pages — your home, about, gallery, and
+contact pages are untouched, which is why they're not in this bundle.
+
+NOTHING ELSE TO CONFIGURE
+-------------------------
+- package.json already lists @netlify/blobs (the functions need it).
+- netlify.toml already points at netlify/functions with the esbuild bundler.
+- The functions reuse your existing Netlify Identity login and the same two
+  owner emails. Sign in on the Admin tab to edit costs/sizes/presets and to
+  upload photos; press "Save to workshop" to publish changes to the live site.
+
+To change owners later, edit the ALLOWED array in THREE files:
+  netlify/functions/board-config.js
+  netlify/functions/board-upload.js
+  public/admin.html

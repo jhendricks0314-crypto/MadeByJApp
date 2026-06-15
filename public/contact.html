@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Made by J Woodworking</title>
+  <meta name="description" content="Get in touch with Made by J Woodworking about custom wood-burned boards and commissions.">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo-small.webp" alt="Made by J logo — a flaming heart crossed by a hammer and wrench, monogrammed J J H">
+        <span class="brand-name">Made by J<small>Woodworking</small></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"><span></span></button>
+      <ul class="nav-links" id="navlinks">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+        <li><a href="/contact.html" class="active">Contact</a></li>
+        <li><a class="cta" href="/build.html">Build-A-Board</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Let's talk boards</p>
+      <h1>Get in touch</h1>
+      <p class="lede">Questions, commissions, or just want to say hello — the workshop reads every message.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div>
+        <h2 style="margin-top:0;">Send a message</h2>
+        <p class="lede" style="font-size:1.05rem;">Tell the shop what you're after. For custom work, a few details about size, wording, and the occasion go a long way.</p>
+        <!-- Netlify Forms: the data-netlify attribute wires this up automatically on deploy -->
+        <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/contact-success.html">
+          <input type="hidden" name="form-name" value="contact">
+          <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" required></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+          <div class="field"><label for="subject">What's this about?</label>
+            <select id="subject" name="subject">
+              <option>A custom commission</option>
+              <option>A question about a board</option>
+              <option>Wholesale / bulk order</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field"><label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea></div>
+          <button class="btn" type="submit">Send message</button>
+        </form>
+      </div>
+      <div>
+        <h2 style="margin-top:0;">The workshop</h2>
+        <div class="contact-detail"><div class="icn">✉️</div><div><strong>Email</strong><br><a href="mailto:hello@madebyj-woodworking.com">hello@madebyj-woodworking.com</a></div></div>
+        <div class="contact-detail"><div class="icn">🕖</div><div><strong>Turnaround</strong><br>Most custom boards ship within 2–3 weeks, depending on the queue.</div></div>
+        <div class="contact-detail"><div class="icn">📦</div><div><strong>Shipping</strong><br>Carefully packed and shipped nationwide. Local pickup can be arranged.</div></div>
+        <div data-flame aria-hidden="true" style="margin:10px 0;"></div>
+        <div class="note" style="margin-top:18px;">Prefer to design first? Head to the <a href="/build.html">Build-A-Board studio</a> and we'll follow up on the details.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="/assets/logo-small.webp" alt="Made by J logo">
+          <span class="brand-name">Made by J<small style="display:block;font-family:var(--hand);color:var(--ember);font-size:1.05rem;">Woodworking</small></span>
+        </div>
+        <p style="color:var(--pine);max-width:34ch;">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="/index.html">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/build.html">Build-A-Board</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <a href="mailto:hello@madebyj-woodworking.com">hello@madebyj-woodworking.com</a>
+        <a href="/contact.html">Commission a board</a>
+        <a href="/admin.html">Workshop sign-in</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>&copy; <span data-year></span> Made by J Woodworking. All rights reserved.</span>
+      <span>Built &amp; burned by hand.</span>
+    </div>
+  </footer>
+  <script src="/js/site.js"></script>
+</body>
+</html>
