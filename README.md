@@ -1,152 +1,45 @@
-# Made by J Woodworking — website
+# Made by J Woodworking — v2.0
 
-A warm, handcrafted site for selling wood-burned boards. Built as a static
-multi-page site with two Netlify-powered features: **Google SSO admin access**
-(restricted to two owner emails) and an **admin GUI** that edits page text and
-uploads board photos, stored in **Netlify Blobs** and shown live on the site.
+Handmade wood-burned boards. Static site + Netlify Functions + Stripe.
 
-```
-public/                 ← the website (this is what gets published)
-  index.html            Home
-  about.html            About (editable story)
-  gallery.html          Gallery (editable intro + photos)
-  contact.html          Contact (Netlify Forms)
-  contact-success.html  Thank-you page after a contact submit
-  build.html            Build-A-Board (styled placeholder for now)
-  admin.html            Owner dashboard (Google sign-in)
-  css/ js/ assets/      Styles, scripts, logo
-netlify/functions/
-  content.js            Reads/writes content to Netlify Blobs (owner-gated)
-netlify.toml            Netlify config
-package.json            Dependencies (@netlify/blobs)
-```
+## Pages
+- **Home** `/index.html`
+- **About** `/about.html`
+- **Gallery** `/gallery.html` — horizontal-scroll rows per category, prices, add-to-cart
+- **Customize** `/customize.html` — pick a board, place/resize/rotate a decal, add to cart
+- **Contact** `/contact.html` (Netlify Forms) → `/contact-success.html`
+- **Order** `/order-success.html`, `/order-cancel.html` (Stripe redirects)
 
----
+## How it's organized
+- `public/catalog.json` — **single source of truth**: sections, products + prices, customize boards, decals, customization fee.
+- `build_pages.py` — reads `public/catalog.json`, writes the pages into `public/`.
+- `public/` — the deployed site.
+- `netlify/functions/checkout.js` — creates the Stripe Checkout Session and **recomputes every price server-side** from `public/catalog.json`.
 
-## Deploy to Netlify (about 10 minutes)
+## Security model (prices can't be tampered with)
+The browser sends only item ids + quantities (and, for customs, the board + decal id). The checkout function looks each item up in `public/catalog.json` on the server and charges *those* prices. Editing the page/JSON/JS in a browser changes nothing about what Stripe charges.
 
-### 1. Put the project on Netlify
-Easiest path:
-1. Push this folder to a GitHub repo (or drag-and-drop the folder into the
-   Netlify dashboard at app.netlify.com → **Add new site**).
-2. If using Git, Netlify auto-detects the settings from `netlify.toml`
-   (publish dir `public`, functions dir `netlify/functions`). No build command
-   needed.
-3. Deploy. You'll get a temporary `something.netlify.app` URL to test.
+## Update workflow
+1. Add a photo to `public/catalog/<section>/`.
+2. Add a line under `products` in `public/catalog.json` with its title + price.
+3. Commit & push — Netlify rebuilds.
 
-### 2. Connect your domain
-In **Site configuration → Domain management**, add `madebyj-woodworking.com`
-and follow Netlify's DNS instructions (either point your registrar's
-nameservers at Netlify, or add the records they show you). HTTPS is automatic.
+See **INSTALL.txt** for full step-by-step (including Stripe key setup).
 
-### 3. Turn on Identity (the admin login)
-1. In the site dashboard, go to **Integrations / Identity** and click
-   **Enable Identity**.
-2. Under **Identity → Authentication → External providers**, add **Google**.
-   (Netlify walks you through creating Google OAuth credentials, or you can use
-   Netlify's shared credentials to start.)
-3. Under **Identity → Registration**, set it to **Invite only** so randoms
-   can't create accounts.
-4. Click **Invite users** and invite the two owner emails:
-   - `jjkbr88531@yahoo.com`
-   - `imnotjimmi@yahoo.com`
-
-   > These two addresses are also hard-coded as the allowlist in
-   > `public/admin.html` and enforced **server-side** in
-   > `netlify/functions/content.js`. Even if someone else signs in with Google,
-   > the function rejects any email not on that list. To change the owners,
-   > edit the `ALLOWED` array in **both** files.
-
-5. Visit `https://madebyj-woodworking.com/admin.html`, click **Sign in with
-   Google**, and sign in with one of the owner accounts.
-
-### 4. That's it
-- Editing the About story / gallery intro and uploading photos in the admin
-  immediately updates the live pages (the public pages fetch content from the
-  `content` function on load).
-- The contact form works automatically through **Netlify Forms** — submissions
-  appear in your dashboard under **Forms**. Add a notification email there to
-  get messages in your inbox.
-
----
-
-## About the Yahoo sign-in request
-
-You originally asked for **Yahoo SSO**. Netlify Identity's built-in providers
-are Google, GitHub, GitLab, and Bitbucket — **Yahoo isn't one of them**, so we
-used **Google** for a one-click setup. The access restriction you wanted (only
-those two specific accounts) is fully in place regardless of provider.
-
-If you specifically need owners to sign in with their **Yahoo** accounts later,
-there are two options:
-- Register a Yahoo OAuth app and wire it in as a custom OIDC provider via a
-  Netlify Function (more setup), or
-- Switch to a passwordless **email magic-link** login, which works with any
-  email address including Yahoo.
-
-Say the word and this can be added.
-
----
-
-## What's still a placeholder
-
-- **Build-A-Board** is a styled "coming soon" page. The next step is the
-  interactive designer (board size, monogram, motif, live preview) plus
-  checkout. Checkout needs a **Stripe** account; when you're ready, we add a
-  Stripe Checkout function and your keys go in **Site configuration →
-  Environment variables** (never in the code).
-
-## Local preview (optional, for a developer)
-
+## Local preview
 ```bash
-npm install
-npx netlify dev      # serves the site + functions at http://localhost:8888
+python3 build_pages.py
+cd public && python3 -m http.server 8888   # open http://localhost:8888
 ```
+**Live gallery preview:** because `catalog.json` lives in `public/`, the gallery reads it directly in the browser **when you're on `localhost`**. So you can edit `public/catalog.json`, refresh, and see the gallery update with **no rebuild**. (On the live site this is off — visitors get the fast, pre-built static gallery.) The other pages are still static, so re-run `build_pages.py` to refresh those.
 
-Without the Netlify CLI the pages still open, but the admin save/upload and the
-content function only run under `netlify dev` or on the deployed site.
-
----
-
-## Build-A-Board studio (`build.html`)
-
-The Build-A-Board page is a self-contained interactive studio embedded directly
-in `build.html` (generated by `build_pages.py`). It loads React, Babel, and the
-Netlify Identity widget from CDN — **no build step**, consistent with the rest of
-the static site. It has three tabs:
-
-- **Shop** — preset boards at fixed prices, plus template cards that jump into a build.
-- **Build** — pick a template, choose a size, then click each polygon to apply a
-  wood (or resin, on the river tables). Price updates live from each polygon's
-  area times the wood's cost-per-square-inch, plus a per-template bench fee.
-- **Admin** — owner-gated editor for wood costs, resin costs, template sizes, and
-  preset boards, with drag-and-drop photo upload for presets and wood textures.
-
-### Two functions power persistence
-
+To preview the Stripe checkout locally you need the Netlify CLI (it's no longer a project dependency, so install it globally) plus a `STRIPE_SECRET_KEY`:
+```bash
+npm install            # installs stripe
+npm install -g netlify-cli   # one-time, for local function testing only
+netlify dev            # serves the site + functions at http://localhost:8888
 ```
-netlify/functions/
-  board-config.js   GET: public read of saved config (woods, sizes, presets)
-                    POST: owner-gated save to Netlify Blobs
-  board-upload.js   POST: owner-gated image upload to Netlify Blobs (field "file")
-                    GET ?id=…: public serve of an uploaded image
-```
+Google Fonts load on the live site; local preview may fall back to system serifs.
 
-Both reuse the **same owner allowlist and Netlify Identity login** described
-above. The admin tab shows a sign-in gate; only the two allowlisted emails can
-save changes or upload photos. Edits are local in the browser until you press
-**Save to workshop**, which writes them to Blobs so the live storefront picks
-them up on next load. To change owners, edit the `ALLOWED` array in
-`board-config.js`, `board-upload.js`, **and** `public/admin.html` (three files).
-
-> Note: until an owner saves a config, the studio runs on sensible built-in
-> defaults (eight woods, four resins, stock sizes, three sample presets), so the
-> page is fully functional immediately after deploy. Template *shapes* are fixed
-> in code; the admin controls their selectable *sizes*, not their geometry.
-
-### Wood textures
-
-Each wood can have a texture image. Upload one in the admin (or paste a URL) and
-that wood renders as the real photo on every polygon, mapped via an SVG pattern.
-Leave it blank and the studio draws a generated wood grain from the wood's base
-and accent colors — so the board always previews, with or without photos.
+## Deploy
+Netlify: build command `npm run build` (runs `build_pages.py`), publish dir `public`. Add env var `STRIPE_SECRET_KEY`. Keep Cloudflare DNS records grey-cloud (DNS only) and SSL/TLS = Full.

@@ -1,54 +1,206 @@
-MADE BY J — BUILD-A-BOARD UPDATE
-================================
+========================================================================
+  MADE BY J WOODWORKING  —  v2.0  INSTALL & UPDATE GUIDE
+========================================================================
 
-This bundle mirrors your project's folder structure. Copy each file to the
-matching location in your project (same paths), commit, and let Netlify rebuild.
+WHAT CHANGED IN THIS VERSION
+  • Gallery is now your store: horizontal-scroll rows per category,
+    each board shows a price and an "Add to cart" button.
+  • New "Customize" page: pick a board, drop on a design (the buck & doe
+    plus a starter motif set), drag / resize / rotate it, add to cart.
+  • Admin page REMOVED (no more login = smaller attack surface).
+    You now manage photos with folders + one file: public/catalog.json.
+  • Stripe checkout added. Prices are recomputed ON THE SERVER, so a
+    visitor editing the page/JSON/JS in their browser cannot change a price.
 
-WHAT'S IN HERE
---------------
-  build_pages.py                      -> project root (REPLACE existing)
-  README.md                           -> project root (REPLACE existing)
-  netlify/functions/board-config.js   -> NEW file (create this path)
-  netlify/functions/board-upload.js   -> NEW file (create this path)
-  public/build.html                   -> the generated Build-A-Board page
+------------------------------------------------------------------------
+1) FILE PLACEMENT  (copy everything into your project, keeping folders)
+------------------------------------------------------------------------
+  build_pages.py                <- generates the HTML pages
+  netlify.toml                  <- Netlify config + redirects
+  package.json                  <- adds the Stripe dependency
+  Update-Catalog.ps1            <- helper to add new photos (see 3b)
+  .gitignore
+  netlify/functions/checkout.js <- secure Stripe checkout
+  public/                       <- the live site (HTML/CSS/JS/images)
+    catalog.json                <- the ONE list of products + prices
+    catalog/<section>/...       <- your board photos
 
-WHERE EACH FILE GOES
---------------------
-Your project root already has build_pages.py, netlify.toml, package.json, etc.
-Drop these in alongside them so the paths line up:
+  NOTE: catalog.json now lives INSIDE the public/ folder (it used to be at
+  the project root). It was moved there so the gallery can read it directly
+  in your browser for instant local previews (see "LOCAL PREVIEW" below).
 
-  your-project/
-    build_pages.py                    <- replace with the one in this bundle
-    README.md                         <- replace with the one in this bundle
-    netlify/
-      functions/
-        board-config.js               <- add (new)
-        board-upload.js               <- add (new)
-    public/
-      build.html                      <- replace (or let build_pages.py make it)
+If you use git: drop these into your repo root, commit, and push.
+Netlify will build automatically (it runs build_pages.py via npm build).
 
-TWO WAYS TO APPLY
------------------
-1. RUN THE SCRIPT (recommended): copy build_pages.py + the two functions +
-   README, then run  `python3 build_pages.py`  from your project root. It
-   regenerates public/build.html (and your other pages, unchanged) for you.
-   In this case you can ignore the public/build.html included here.
+------------------------------------------------------------------------
+2) ONE-TIME STRIPE SETUP  (so checkout can take payments)
+------------------------------------------------------------------------
+  a) Make a free account at https://stripe.com and finish activation.
+  b) Stripe Dashboard -> Developers -> API keys -> copy your SECRET key
+     (starts with sk_live_... for real charges, or sk_test_... to test).
+  c) In Netlify: Site configuration -> Environment variables -> Add:
+        Key:   STRIPE_SECRET_KEY
+        Value: (paste the secret key)
+  d) Redeploy (Deploys -> Trigger deploy).
 
-2. NO PYTHON: copy public/build.html straight into your project's public/
-   folder, plus the two functions and README. The page is already built.
+  Until that key is set, the site works fine and the cart works, but
+  clicking Checkout shows "Checkout isn't set up yet." That's expected.
 
-ONLY build.html CHANGED among the pages — your home, about, gallery, and
-contact pages are untouched, which is why they're not in this bundle.
+  TEST IT: use key sk_test_... and Stripe's test card 4242 4242 4242 4242,
+  any future date, any CVC. Switch to sk_live_... when you're ready for
+  real money.
 
-NOTHING ELSE TO CONFIGURE
--------------------------
-- package.json already lists @netlify/blobs (the functions need it).
-- netlify.toml already points at netlify/functions with the esbuild bundler.
-- The functions reuse your existing Netlify Identity login and the same two
-  owner emails. Sign in on the Admin tab to edit costs/sizes/presets and to
-  upload photos; press "Save to workshop" to publish changes to the live site.
+------------------------------------------------------------------------
+3) ADDING / CHANGING BOARDS IN THE GALLERY
+------------------------------------------------------------------------
+  Two steps, every time:
 
-To change owners later, edit the ALLOWED array in THREE files:
-  netlify/functions/board-config.js
-  netlify/functions/board-upload.js
-  public/admin.html
+  STEP A — drop the photo into the right category folder:
+     public/catalog/cutting-boards/
+     public/catalog/tables/
+     public/catalog/butcher-blocks/
+     (e.g. public/catalog/tables/oak-dining-top.jpg)
+
+  STEP B — open public/catalog.json and add a matching line under "products":
+       "tables/oak-dining-top.jpg": { "title": "Oak Dining Top", "price": 1600, "dimensions": "60\" x 30\" x 30\" tall" },
+
+     • The key is the path INSIDE public/catalog/ (folder/filename).
+     • price is whole US dollars (no "$", no decimals).
+     • dimensions is free text - type it however you like (e.g. 14" round,
+       16" x 11" x 0.75", 30 cm). It shows on the card and in the popup.
+     • Remove a board by deleting its photo AND its line.
+
+  WHAT SHOWS ON THE SITE:
+     • Click any photo to open a full-screen view with left/right arrows;
+       the name, dimensions, and price appear at the bottom.
+     • If you leave the price blank (or 0), no price and no "Add to cart"
+       button show - handy for a "display only / ask me" piece.
+     • If you leave dimensions blank (""), the dimensions line is hidden.
+
+  Then commit + push (or run:  python3 build_pages.py  locally to preview).
+
+  ADD A NEW CATEGORY (e.g. "Coasters"):
+     1. Make folder  public/catalog/coasters/  and add photos.
+     2. In public/catalog.json, add to "sections":
+            { "id": "coasters", "title": "Coasters" }
+        (order in the list = order on the page.)
+     3. Add the photos under "products" using  coasters/yourphoto.jpg.
+
+------------------------------------------------------------------------
+3b) SHORTCUT: auto-add new photos with the PowerShell script
+------------------------------------------------------------------------
+  Instead of hand-typing each new photo into public/catalog.json (Step 3, part B),
+  you can run the included script. It scans the catalog folders and adds any
+  photos that aren't listed yet.
+
+  HOW TO RUN (Windows):
+     1. Drop your new photos into the right folders under public/catalog/.
+     2. Right-click  Update-Catalog.ps1  ->  "Run with PowerShell".
+        (Or open PowerShell in the project folder and run:  ./Update-Catalog.ps1 )
+     3. If Windows blocks the script, allow it for this session by opening
+        PowerShell in the project folder and running:
+           Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+        then  ./Update-Catalog.ps1
+
+  WHAT IT DOES:
+     - Adds each new photo to public/catalog.json with price 0, an empty
+       dimensions field, and a title guessed from the file name
+       (e.g. walnut-river-slab.jpg -> "Walnut River Slab").
+     - Registers any brand-new category folder as a section automatically.
+     - Never changes titles/prices/dimensions you've already set.
+     - Lists (but does NOT delete) entries whose photo is missing.
+
+  PREVIEW FIRST (optional):  ./Update-Catalog.ps1 -WhatIf
+     Shows what it would add without writing the file.
+
+  AFTER RUNNING:
+     Open public/catalog.json and set the real title + price for each new item.
+     Anything left at price 0 shows as $0 on the site, so price it before
+     you push/publish. Then commit + push (Netlify rebuilds).
+
+------------------------------------------------------------------------
+4) WHY PRICES ARE SAFE
+------------------------------------------------------------------------
+  The browser only ever tells the server WHICH items and how many. The
+  checkout function (netlify/functions/checkout.js) looks each item up in
+  public/catalog.json on the server and builds the real charge from THOSE prices.
+  If someone edits the HTML/JSON/JS in their browser to show $1, Stripe
+  still charges your real catalog price. Do not put secret prices in the
+  browser — there are none to protect; the protection is server-side.
+
+------------------------------------------------------------------------
+5) THE CUSTOMIZE PAGE — BOARDS & DESIGNS
+------------------------------------------------------------------------
+  Customize uses two lists in public/catalog.json:
+
+    "boards"  -> the blank boards a customer can decorate (id, title,
+                 price, image). Images live in public/assets/boards/.
+    "decals"  -> the designs (id, title, file). SVG files live in
+                 public/assets/decals/.
+
+  "customizationFee" (top of public/catalog.json) is added when a design is
+  applied. A custom board's price = board price + customizationFee, and
+  this too is enforced on the server.
+
+  ADD A NEW DESIGN:
+     1. Save a single-color SVG into public/assets/decals/ . Make the
+        shape use  fill="currentColor"  (no white background) so it can
+        be tinted to look wood-burned. (The buck & doe was traced this
+        way from your photo.)
+     2. Add it to "decals" in public/catalog.json:
+            { "id": "elk", "title": "Elk", "file": "/assets/decals/elk.svg" }
+
+  ADD A NEW BLANK BOARD:
+     1. Put a PNG (transparent outside the board shape) in
+        public/assets/boards/ .
+     2. Add it to "boards" in public/catalog.json with a price.
+
+------------------------------------------------------------------------
+5b) TROUBLESHOOTING: "Cannot resolve 'stripe'" / failed to import
+------------------------------------------------------------------------
+  This means the Stripe library didn't get installed. Almost always the
+  whole `npm install` failed on some OTHER package and took stripe with it.
+
+  Fix:
+     1. Make sure you're using the package.json from this version (it only
+        depends on "stripe" - the old "netlify-cli" dependency was removed
+        because it could fail to install and abort everything).
+     2. Run a clean install from the project root:
+           - delete the node_modules folder and package-lock.json if present
+           - run:  npm install
+        You should see stripe install in a second or two with no errors.
+     3. On Netlify, just push the updated package.json; Netlify runs the
+        install and bundles the function automatically. The build log will
+        show stripe installing.
+
+  Note: the checkout function imports prices straight from public/catalog.json,
+  which gets baked into the function at build time - so the price check
+  always runs on the server, exactly as intended.
+
+------------------------------------------------------------------------
+LOCAL PREVIEW: see gallery edits instantly (no rebuild)
+------------------------------------------------------------------------
+  catalog.json lives in the public/ folder, so the GALLERY can read it
+  straight from your browser when you preview on your own computer.
+
+  To use it:
+     1. Serve the site locally (you need a local web server - opening the
+        HTML files directly with file:// will NOT work). Easiest options:
+           - VS Code "Live Server" extension, OR
+           - run from the public folder:  python -m http.server 8888
+             then open  http://localhost:8888
+     2. Edit public/catalog.json (or run Update-Catalog.ps1).
+     3. Refresh the browser. The gallery updates immediately - no rebuild.
+
+  This live-read only happens on localhost. On the deployed site, visitors
+  always get the fast, pre-built gallery, so you still rebuild for the live
+  site (push to deploy, or run build_pages.py). The OTHER pages (home,
+  about, customize, contact) are static, so refresh those with a rebuild.
+
+------------------------------------------------------------------------
+6) DNS REMINDER (Cloudflare + Netlify)
+------------------------------------------------------------------------
+  Keep both DNS records GREY-CLOUD (DNS only), and Cloudflare SSL/TLS set
+  to "Full". Proxied/orange-cloud records cause the 403 you saw before.
+
+Questions or tweaks? Just ask the workshop's favorite robot. 🔥

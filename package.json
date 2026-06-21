@@ -1,17 +1,14 @@
 {
   "name": "madebyj-woodworking",
-  "version": "1.0.0",
-  "description": "Made by J Woodworking — handmade wood-burned boards. Static site + Netlify Functions.",
+  "version": "2.0.0",
+  "description": "Made by J Woodworking — handmade wood-burned boards. Static site + Netlify Functions + Stripe.",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "netlify dev",
-    "build": "echo 'Static site — no build step needed'"
+    "generate": "python3 build_pages.py",
+    "build": "python3 build_pages.py"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
-  },
-  "devDependencies": {
-    "netlify-cli": "^17.0.0"
+    "stripe": "^16.12.0"
   }
 }

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customize a Board — Made by J Woodworking</title>
+  <meta name="description" content="Design your own wood-burned board: pick a board, add a motif like the buck &amp; doe, resize and place it, and add to cart.">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+<script>window.__CUSTOMIZE__ = {"boards": [{"id": "round-pine", "title": "Round Pine Board", "price": 60, "image": "/assets/boards/round-pine.png"}, {"id": "paddle", "title": "Paddle Board", "price": 70, "image": "/assets/boards/paddle.png"}, {"id": "rectangle", "title": "Rectangle Board", "price": 80, "image": "/assets/boards/rectangle.png"}, {"id": "walnut-slab", "title": "Walnut Slab", "price": 140, "image": "/assets/boards/walnut-slab.png"}], "decals": [{"id": "buck-and-doe", "title": "Buck & Doe", "file": "/assets/decals/buck-and-doe.svg"}, {"id": "pine-tree", "title": "Pine Tree", "file": "/assets/decals/pine-tree.svg"}, {"id": "mountains", "title": "Mountains", "file": "/assets/decals/mountains.svg"}, {"id": "heart", "title": "Heart", "file": "/assets/decals/heart.svg"}, {"id": "star", "title": "Star", "file": "/assets/decals/star.svg"}, {"id": "sun", "title": "Sunburst", "file": "/assets/decals/sun.svg"}], "fee": 20};</script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo-small.webp" alt="Made by J logo — a flaming heart crossed by a hammer and wrench, monogrammed J J H">
+        <span class="brand-name">Made by J<small>Woodworking</small></span>
+      </a>
+      <div class="nav-right">
+        <ul class="nav-links" id="navlinks">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/gallery.html">Gallery</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a class="cta" href="/customize.html" class="active">Customize</a></li>
+        </ul>
+        <button class="cart-btn" data-open-cart aria-label="Open cart">Cart <span class="cart-count" data-cart-count style="display:none;">0</span></button>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"><span></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Design your own</p>
+      <h1>Customize a Board</h1>
+      <p class="lede">Pick a board, drop on a design, then drag, resize, and rotate it like a decal. Add it to your cart when it looks right.</p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap">
+      <div class="customizer">
+        <!-- Stage -->
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
+            <span class="empty-hint" id="stageHint">Pick a board below to get started</span>
+            <img class="board-base" id="boardBase" alt="Your board" style="display:none;">
+          </div>
+          <div class="controls">
+            <button data-ctl="smaller">– Smaller</button>
+            <button data-ctl="bigger">+ Bigger</button>
+            <button data-ctl="rotateL">⟲ Rotate</button>
+            <button data-ctl="rotateR">⟳ Rotate</button>
+            <button data-ctl="center">Center</button>
+            <button data-ctl="remove">Remove design</button>
+          </div>
+          <p class="note">Tip: drag the design to move it. Use the corner dot to resize, the top dot to rotate — on the board itself.</p>
+        </div>
+
+        <!-- Panel -->
+        <div class="panel">
+          <p class="step">Step 1</p>
+          <h3>Choose your board</h3>
+          <div class="option-row">
+          <button class="opt" data-board-opt="round-pine">
+            <img src="/assets/boards/round-pine.png" alt="Round Pine Board">
+            <span class="lab">Round Pine Board</span><span class="price-sm">$60</span>
+          </button>
+          <button class="opt" data-board-opt="paddle">
+            <img src="/assets/boards/paddle.png" alt="Paddle Board">
+            <span class="lab">Paddle Board</span><span class="price-sm">$70</span>
+          </button>
+          <button class="opt" data-board-opt="rectangle">
+            <img src="/assets/boards/rectangle.png" alt="Rectangle Board">
+            <span class="lab">Rectangle Board</span><span class="price-sm">$80</span>
+          </button>
+          <button class="opt" data-board-opt="walnut-slab">
+            <img src="/assets/boards/walnut-slab.png" alt="Walnut Slab">
+            <span class="lab">Walnut Slab</span><span class="price-sm">$140</span>
+          </button>
+          </div>
+
+          <p class="step" style="margin-top:22px;">Step 2</p>
+          <h3>Add a design</h3>
+          <div class="option-row">
+          <button class="opt" data-decal-opt="buck-and-doe">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 795 795" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 792.7 624.0 L 794.0 620.6 L 774.0 612.2 L 763.0 602.6 L 756.0 600.4 L 749.9 602.0 L 751.7 597.0 L 747.0 595.2 L 742.2 590.0 L 742.0 580.0 L 739.0 581.1 L 735.0 589.0 L 732.8 588.0 L 731.0 579.9 L 726.7 589.0 L 721.0 589.7 L 716.1 584.0 L 714.3 574.0 L 712.0 571.3 L 709.5 587.0 L 706.0 590.7 L 703.0 590.9 L 702.0 584.1 L 696.0 588.4 L 696.6 580.0 L 695.0 578.3 L 687.0 585.8 L 685.9 574.0 L 689.0 552.6 L 687.0 552.8 L 684.0 558.8 L 680.0 575.5 L 676.0 575.9 L 673.0 580.9 L 671.0 570.7 L 665.3 566.0 L 667.2 545.0 L 666.0 543.0 L 660.3 555.0 L 656.0 572.1 L 653.2 570.0 L 648.5 549.0 L 643.0 540.1 L 641.9 544.0 L 646.6 562.0 L 645.2 571.0 L 643.0 571.4 L 640.0 568.4 L 637.7 574.0 L 634.8 574.0 L 636.5 554.0 L 635.0 552.0 L 633.0 553.5 L 629.3 568.0 L 627.0 570.4 L 625.0 569.9 L 623.7 560.0 L 626.2 546.0 L 624.0 546.1 L 622.0 551.4 L 620.9 549.0 L 626.1 533.0 L 623.2 528.0 L 627.4 502.0 L 614.7 479.0 L 612.7 467.0 L 614.9 459.0 L 621.0 449.5 L 631.0 459.6 L 642.0 462.8 L 643.8 461.0 L 635.6 442.0 L 634.7 400.0 L 630.7 390.0 L 619.0 377.9 L 594.0 360.0 L 574.0 354.2 L 567.0 354.0 L 548.0 359.0 L 493.0 360.0 L 477.7 359.0 L 458.0 353.0 L 450.5 348.0 L 445.3 335.0 L 437.9 304.0 L 452.3 281.0 L 455.8 264.0 L 473.0 248.8 L 482.0 220.1 L 484.1 206.0 L 483.7 193.0 L 482.0 186.3 L 480.0 185.1 L 476.5 208.0 L 473.7 208.0 L 472.9 188.0 L 468.1 177.0 L 463.0 170.7 L 460.8 173.0 L 465.2 188.0 L 466.3 210.0 L 463.6 217.0 L 458.0 218.0 L 454.1 214.0 L 452.3 190.0 L 445.0 171.8 L 442.7 174.0 L 445.5 189.0 L 448.3 191.0 L 447.0 208.7 L 440.8 208.0 L 434.1 185.0 L 430.0 181.2 L 431.6 199.0 L 426.4 202.0 L 430.0 204.3 L 433.0 200.8 L 439.1 211.0 L 445.0 213.7 L 448.0 211.1 L 453.0 219.5 L 457.0 222.6 L 467.0 219.0 L 472.8 231.0 L 472.0 236.8 L 469.0 240.4 L 455.0 224.6 L 429.0 209.2 L 418.0 191.6 L 414.0 188.0 L 411.6 189.0 L 414.0 197.6 L 423.1 211.0 L 454.0 230.7 L 459.1 240.0 L 458.7 244.0 L 453.0 250.6 L 447.0 254.2 L 444.0 253.9 L 440.9 248.0 L 440.7 230.0 L 438.1 229.0 L 435.0 240.0 L 431.5 244.0 L 430.6 257.0 L 426.1 260.0 L 423.0 265.3 L 417.0 264.8 L 413.9 269.0 L 403.0 269.4 L 399.0 265.0 L 398.2 260.0 L 400.7 253.0 L 397.7 249.0 L 398.0 224.4 L 390.0 233.0 L 389.9 239.0 L 387.0 244.1 L 385.0 244.7 L 384.1 243.0 L 384.4 230.0 L 390.2 205.0 L 389.0 199.8 L 386.3 201.0 L 381.1 213.0 L 383.4 228.0 L 380.7 232.0 L 380.0 243.0 L 385.0 250.1 L 391.0 250.1 L 395.5 261.0 L 394.0 265.2 L 390.0 263.8 L 382.0 253.7 L 354.4 239.0 L 346.6 233.0 L 339.0 222.2 L 335.9 212.0 L 338.0 204.9 L 343.3 207.0 L 340.5 215.0 L 342.2 222.0 L 347.0 224.4 L 350.1 220.0 L 346.0 220.8 L 345.0 219.0 L 346.0 203.4 L 342.0 204.4 L 339.9 202.0 L 344.4 181.0 L 341.0 182.1 L 336.0 188.2 L 330.7 208.0 L 332.9 221.0 L 339.5 233.0 L 348.0 241.2 L 375.0 256.3 L 383.2 265.0 L 382.0 268.7 L 377.0 268.0 L 380.7 282.0 L 380.0 284.5 L 375.6 286.0 L 375.4 289.0 L 376.0 290.6 L 379.0 289.5 L 380.0 291.0 L 372.6 304.0 L 382.6 310.0 L 388.8 322.0 L 387.0 323.6 L 384.0 322.9 L 381.9 317.0 L 371.0 308.2 L 361.5 315.0 L 359.7 322.0 L 366.0 329.1 L 369.0 329.6 L 371.0 327.8 L 375.0 329.3 L 385.8 336.0 L 389.0 340.7 L 389.5 347.0 L 386.7 357.0 L 387.7 374.0 L 392.9 390.0 L 407.0 414.3 L 410.5 440.0 L 427.0 460.1 L 434.5 474.0 L 437.7 488.0 L 449.4 515.0 L 451.0 523.5 L 445.8 522.0 L 451.7 537.0 L 451.4 541.0 L 448.0 540.9 L 441.0 529.7 L 439.7 532.0 L 442.0 541.0 L 441.0 548.1 L 438.7 549.0 L 436.0 538.9 L 430.0 552.1 L 429.2 536.0 L 427.0 535.4 L 425.2 542.0 L 423.0 543.3 L 420.9 530.0 L 418.0 526.6 L 419.6 542.0 L 418.1 554.0 L 416.0 555.3 L 412.6 546.0 L 410.0 518.8 L 408.0 515.0 L 406.0 517.0 L 403.8 535.0 L 399.4 548.0 L 396.8 548.0 L 397.8 528.0 L 396.0 524.6 L 390.8 547.0 L 387.0 549.4 L 385.5 546.0 L 389.0 521.0 L 389.1 507.0 L 388.0 505.2 L 386.7 506.0 L 383.0 516.0 L 380.9 511.0 L 380.8 495.0 L 379.0 492.9 L 376.4 508.0 L 376.8 535.0 L 371.3 537.0 L 370.0 544.2 L 366.7 542.0 L 364.6 532.0 L 361.0 525.6 L 356.0 543.7 L 354.0 542.0 L 353.0 524.7 L 350.4 527.0 L 349.0 539.4 L 346.0 539.8 L 343.0 522.0 L 339.7 527.0 L 336.7 539.0 L 329.0 537.7 L 330.1 515.0 L 328.0 507.2 L 324.9 522.0 L 320.0 531.9 L 309.0 531.0 L 309.3 524.0 L 319.4 510.0 L 316.3 510.0 L 306.7 518.0 L 306.5 515.0 L 311.5 505.0 L 310.0 502.7 L 298.0 513.0 L 297.8 479.0 L 305.0 458.0 L 310.1 455.0 L 324.8 433.0 L 328.3 419.0 L 331.2 373.0 L 322.7 323.0 L 324.1 307.0 L 329.8 293.0 L 326.1 288.0 L 328.5 282.0 L 326.0 280.0 L 322.3 283.0 L 324.4 291.0 L 321.0 301.2 L 319.2 293.0 L 320.0 284.3 L 313.0 288.1 L 301.0 284.9 L 294.0 286.6 L 282.0 275.4 L 286.7 290.0 L 284.0 293.2 L 273.2 284.0 L 275.3 279.0 L 272.9 273.0 L 269.0 270.8 L 266.7 274.0 L 268.1 283.0 L 273.0 291.1 L 280.3 296.0 L 282.5 300.0 L 267.4 314.0 L 267.5 322.0 L 271.0 325.9 L 288.0 330.1 L 293.2 336.0 L 294.8 354.0 L 292.1 366.0 L 266.0 369.1 L 248.0 368.4 L 212.0 361.2 L 189.0 354.5 L 176.0 356.3 L 154.0 363.0 L 132.3 382.0 L 123.4 402.0 L 123.7 414.0 L 135.6 441.0 L 139.0 443.6 L 144.0 439.9 L 144.5 444.0 L 142.7 451.0 L 133.9 463.0 L 113.3 480.0 L 111.9 488.0 L 113.2 516.0 L 110.0 526.9 L 107.7 519.0 L 109.0 508.6 L 105.1 523.0 L 102.0 527.1 L 95.1 508.0 L 93.0 506.5 L 91.7 509.0 L 94.7 523.0 L 94.0 532.6 L 89.5 527.0 L 85.0 516.1 L 81.0 519.6 L 77.0 511.1 L 73.0 526.4 L 67.3 499.0 L 61.0 487.0 L 59.9 490.0 L 64.4 518.0 L 63.2 531.0 L 60.6 531.0 L 57.0 521.7 L 56.7 533.0 L 52.0 539.8 L 46.0 532.4 L 43.4 533.0 L 40.0 539.3 L 35.0 533.5 L 32.1 542.0 L 27.0 543.4 L 24.0 541.0 L 19.0 527.7 L 17.5 529.0 L 17.0 544.7 L 13.0 545.0 L 8.3 538.0 L 6.0 537.4 L 4.9 540.0 L 6.5 546.0 L 0.7 553.0 L 5.0 556.3 L 86.0 558.8 L 274.0 560.3 L 351.0 565.5 L 357.4 567.0 L 341.0 570.9 L 296.0 576.2 L 287.1 579.0 L 285.8 581.0 L 300.0 579.3 L 351.0 580.4 L 372.0 579.2 L 540.0 584.4 L 610.0 588.8 L 700.0 602.8 L 744.0 613.2 L 760.0 615.2 L 788.0 624.5 L 792.7 624.0 Z M 583.0 566.1 L 580.7 566.0 L 580.6 561.0 L 578.0 556.6 L 576.3 557.0 L 574.5 562.0 L 571.0 561.5 L 570.3 550.0 L 568.0 548.2 L 564.4 565.0 L 559.6 565.0 L 555.0 555.0 L 552.8 561.0 L 546.0 565.5 L 544.0 563.0 L 544.7 558.0 L 542.1 547.0 L 537.0 538.0 L 535.1 540.0 L 535.9 554.0 L 532.0 557.8 L 523.0 560.0 L 517.6 547.0 L 518.8 536.0 L 522.2 527.0 L 521.0 525.2 L 516.6 529.0 L 509.6 547.0 L 505.1 547.0 L 506.8 528.0 L 509.7 521.0 L 508.0 518.9 L 506.0 524.4 L 504.0 523.9 L 503.2 501.0 L 505.0 482.7 L 530.0 478.7 L 561.2 509.0 L 582.8 525.0 L 590.0 538.8 L 593.2 551.0 L 593.0 557.2 L 591.0 556.7 L 590.3 549.0 L 586.0 538.9 L 583.0 546.5 L 574.0 540.0 L 570.1 540.0 L 571.0 542.1 L 584.0 549.6 L 584.8 560.0 L 583.0 566.1 Z M 255.0 534.2 L 251.7 531.0 L 247.0 515.0 L 244.7 528.0 L 242.4 529.0 L 238.8 520.0 L 240.4 511.0 L 239.0 508.1 L 235.0 513.2 L 232.0 510.7 L 231.0 512.0 L 230.0 522.3 L 225.0 518.9 L 220.0 526.7 L 218.0 514.1 L 213.0 523.0 L 211.2 522.0 L 211.5 517.0 L 210.0 516.3 L 204.0 523.5 L 205.0 509.0 L 197.0 519.3 L 196.0 513.5 L 190.0 518.3 L 188.7 517.0 L 193.6 505.0 L 183.9 512.0 L 187.6 502.0 L 206.0 482.9 L 212.0 470.9 L 213.0 465.1 L 217.0 461.9 L 228.4 461.0 L 214.0 457.5 L 202.7 448.0 L 201.5 445.0 L 238.0 457.7 L 257.0 460.8 L 257.0 463.6 L 251.6 466.0 L 258.0 467.6 L 260.0 470.0 L 267.1 509.0 L 262.0 519.1 L 257.0 510.6 L 255.0 510.8 L 258.6 523.0 L 255.0 534.2 Z M 145.0 526.2 L 143.0 526.6 L 141.1 524.0 L 143.1 507.0 L 135.0 516.1 L 135.5 506.0 L 134.0 503.3 L 131.7 506.0 L 128.3 521.0 L 126.4 521.0 L 132.1 495.0 L 144.0 482.7 L 184.0 457.1 L 185.2 462.0 L 181.5 475.0 L 174.9 487.0 L 166.4 496.0 L 164.0 511.3 L 162.0 512.2 L 160.2 509.0 L 159.2 510.0 L 160.8 524.0 L 159.0 524.5 L 157.0 519.5 L 154.6 524.0 L 152.5 524.0 L 152.7 511.0 L 151.0 509.4 L 145.0 526.2 Z M 374.6 242.0 L 377.1 236.0 L 375.0 222.0 L 379.6 191.0 L 378.0 188.3 L 375.2 190.0 L 365.0 224.0 L 360.0 229.9 L 357.6 228.0 L 357.4 224.0 L 366.6 190.0 L 364.0 187.4 L 357.2 199.0 L 351.8 215.0 L 352.0 217.9 L 354.0 216.8 L 355.3 219.0 L 353.3 223.0 L 353.7 228.0 L 360.0 233.0 L 368.0 229.3 L 366.9 239.0 L 371.0 242.7 L 374.6 242.0 Z M 475.0 540.8 L 473.1 535.0 L 475.0 513.0 L 472.0 513.6 L 469.0 520.8 L 464.9 490.0 L 466.0 485.1 L 471.0 483.9 L 478.9 488.0 L 487.1 529.0 L 486.0 531.8 L 482.0 533.6 L 478.0 528.4 L 475.0 540.8 Z M 605.0 536.0 L 600.2 509.0 L 580.0 493.0 L 575.8 486.0 L 575.0 478.6 L 586.9 487.0 L 605.0 508.0 L 607.7 522.0 L 605.0 536.0 Z M 259.0 420.2 L 255.0 416.7 L 251.9 409.0 L 255.0 398.0 L 264.3 385.0 L 279.0 377.9 L 260.3 402.0 L 257.8 410.0 L 259.0 420.2 Z M 525.0 475.3 L 508.0 475.7 L 506.1 473.0 L 508.0 469.6 L 514.0 467.8 L 543.0 467.2 L 559.0 462.0 L 563.1 465.0 L 561.0 467.2 L 525.0 475.3 Z M 452.0 438.7 L 442.5 426.0 L 442.5 416.0 L 446.9 403.0 L 454.0 392.3 L 455.1 398.0 L 447.7 414.0 L 446.7 422.0 L 452.0 438.7 Z M 413.0 360.2 L 402.0 359.4 L 392.0 354.9 L 389.5 351.0 L 394.9 341.0 L 416.0 330.1 L 418.1 331.0 L 418.9 338.0 L 424.1 351.0 L 422.0 355.4 L 413.0 360.2 Z M 140.0 436.5 L 127.0 415.0 L 127.6 402.0 L 130.0 395.4 L 142.8 427.0 L 142.5 433.0 L 140.0 436.5 Z M 218.0 385.3 L 212.0 383.1 L 203.2 383.0 L 233.0 373.4 L 238.0 373.2 L 245.7 377.0 L 232.0 378.2 L 218.0 385.3 Z M 421.0 274.1 L 417.0 274.7 L 415.9 272.0 L 430.0 263.0 L 436.0 253.5 L 439.5 257.0 L 447.6 259.0 L 445.0 262.0 L 439.0 263.6 L 421.0 274.1 Z M 145.0 479.2 L 144.0 478.0 L 155.6 468.0 L 169.9 459.0 L 173.0 459.0 L 151.0 476.8 L 145.0 479.2 Z M 304.0 349.3 L 301.0 349.8 L 297.1 347.0 L 295.7 335.0 L 292.1 327.0 L 304.0 328.7 L 310.0 326.2 L 312.4 328.0 L 313.8 335.0 L 312.1 343.0 L 309.0 347.2 L 304.0 349.3 Z M 502.0 470.1 L 500.5 469.0 L 501.9 447.0 L 499.0 434.0 L 500.0 432.5 L 503.0 437.4 L 506.5 455.0 L 506.3 460.0 L 502.0 470.1 Z M 280.0 522.2 L 277.8 518.0 L 278.6 491.0 L 281.0 485.1 L 286.5 510.0 L 280.0 522.2 Z M 202.0 415.8 L 200.4 410.0 L 201.4 402.0 L 207.0 391.1 L 213.0 387.0 L 213.8 389.0 L 204.4 403.0 L 202.0 415.8 Z M 634.0 454.1 L 628.0 452.1 L 622.0 445.0 L 626.0 425.6 L 634.0 454.1 Z M 565.0 386.1 L 563.9 383.0 L 565.7 373.0 L 560.3 366.0 L 567.0 363.9 L 572.0 375.0 L 565.0 386.1 Z M 556.0 411.9 L 550.3 398.0 L 543.3 388.0 L 554.0 398.4 L 557.3 407.0 L 556.0 411.9 Z M 608.0 440.3 L 613.0 417.3 L 615.8 425.0 L 608.0 440.3 Z M 468.0 475.4 L 460.0 471.6 L 451.0 470.3 L 447.7 465.0 L 455.0 467.6 L 463.0 467.7 L 467.3 472.0 L 468.0 475.4 Z M 569.0 509.3 L 558.0 502.9 L 553.7 495.0 L 569.0 506.8 L 569.0 509.3 Z M 374.7 283.0 L 375.0 279.0 L 370.8 269.0 L 371.8 264.0 L 369.0 261.6 L 367.3 265.0 L 372.7 277.0 L 373.0 282.6 L 374.7 283.0 Z M 332.2 288.0 L 335.5 283.0 L 333.0 271.7 L 331.0 269.9 L 326.9 275.0 L 332.0 275.7 L 333.7 279.0 L 330.8 287.0 L 332.2 288.0 Z M 593.0 488.4 L 588.1 485.0 L 580.0 474.1 L 584.6 477.0 L 593.0 488.4 Z M 402.0 335.7 L 388.0 334.7 L 381.9 331.0 L 386.0 329.9 L 401.0 333.0 L 402.7 334.0 L 402.0 335.7 Z M 413.0 306.0 L 403.0 305.0 L 401.1 302.0 L 404.0 299.0 L 410.0 299.9 L 416.0 298.1 L 417.6 303.0 L 413.0 306.0 Z M 433.0 457.5 L 431.4 455.0 L 432.4 447.0 L 437.0 442.6 L 440.5 447.0 L 433.0 457.5 Z M 438.0 283.0 L 435.1 283.0 L 437.7 275.0 L 444.0 268.7 L 438.0 283.0 Z M 284.0 320.4 L 277.1 310.0 L 282.0 309.8 L 286.7 314.0 L 287.0 317.4 L 284.0 320.4 Z M 461.0 497.7 L 456.0 487.0 L 457.0 483.6 L 460.6 486.0 L 461.0 497.7 Z M 445.0 284.6 L 443.3 284.0 L 445.9 274.0 L 449.0 270.8 L 448.6 280.0 L 445.0 284.6 Z M 604.0 431.3 L 603.5 424.0 L 606.0 416.3 L 607.2 423.0 L 604.0 431.3 Z M 405.0 295.1 L 403.7 292.0 L 407.0 288.7 L 411.0 288.9 L 414.4 292.0 L 405.0 295.1 Z M 186.0 450.2 L 194.0 441.0 L 186.0 450.2 Z M 122.0 485.1 L 118.0 483.9 L 118.0 478.1 L 121.0 480.2 L 125.6 480.0 L 122.0 485.1 Z M 497.0 517.6 L 495.6 516.0 L 496.0 502.3 L 497.6 508.0 L 497.0 517.6 Z M 310.0 309.5 L 303.0 308.2 L 301.6 306.0 L 310.0 303.6 L 311.7 307.0 L 310.0 309.5 Z"/></svg></span>
+            <span class="lab">Buck &amp; Doe</span>
+          </button>
+          <button class="opt" data-decal-opt="pine-tree">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" fill="currentColor" aria-hidden="true">
+<path d="M50 6 L70 46 L60 46 L78 80 L66 80 L86 118 L56 118 L56 134 L44 134 L44 118 L14 118 L34 80 L22 80 L40 46 L30 46 Z"/>
+</svg></span>
+            <span class="lab">Pine Tree</span>
+          </button>
+          <button class="opt" data-decal-opt="mountains">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" fill="currentColor" aria-hidden="true">
+<path d="M4 92 L52 20 L78 56 L96 36 L156 92 Z"/>
+<path d="M52 20 L66 41 L58 39 L52 47 L46 40 L38 41 Z" fill="#ffffff" opacity="0.0"/>
+</svg></span>
+            <span class="lab">Mountains</span>
+          </button>
+          <button class="opt" data-decal-opt="heart">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true">
+<path d="M50 86
+ C 18 60, 4 44, 4 28
+ C 4 14, 16 6, 28 6
+ C 38 6, 46 12, 50 22
+ C 54 12, 62 6, 72 6
+ C 84 6, 96 14, 96 28
+ C 96 44, 82 60, 50 86 Z"/>
+</svg></span>
+            <span class="lab">Heart</span>
+          </button>
+          <button class="opt" data-decal-opt="star">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M 50.0 4.0 L 60.6 35.4 L 93.7 35.8 L 67.1 55.6 L 77.0 87.2 L 50.0 68.0 L 23.0 87.2 L 32.9 55.6 L 6.3 35.8 L 39.4 35.4 Z"/></svg></span>
+            <span class="lab">Star</span>
+          </button>
+          <button class="opt" data-decal-opt="sun">
+            <span class="swatch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><circle cx="60" cy="60" r="24"/><path d="M60.0 64.0 L110.0 60.0 L60.0 56.0 Z"/><path d="M58.0 63.5 L103.3 85.0 L62.0 56.5 Z"/><path d="M56.5 62.0 L85.0 103.3 L63.5 58.0 Z"/><path d="M56.0 60.0 L60.0 110.0 L64.0 60.0 Z"/><path d="M56.5 58.0 L35.0 103.3 L63.5 62.0 Z"/><path d="M58.0 56.5 L16.7 85.0 L62.0 63.5 Z"/><path d="M60.0 56.0 L10.0 60.0 L60.0 64.0 Z"/><path d="M62.0 56.5 L16.7 35.0 L58.0 63.5 Z"/><path d="M63.5 58.0 L35.0 16.7 L56.5 62.0 Z"/><path d="M64.0 60.0 L60.0 10.0 L56.0 60.0 Z"/><path d="M63.5 62.0 L85.0 16.7 L56.5 58.0 Z"/><path d="M62.0 63.5 L103.3 35.0 L58.0 56.5 Z"/></svg></span>
+            <span class="lab">Sunburst</span>
+          </button>
+          </div>
+          <p style="color:var(--grain);font-size:.9rem;margin:.4rem 0 0;">Adds $20 for the wood-burned design. Want something custom? <a href="/contact.html">Ask the shop</a>.</p>
+
+          <div class="summary" id="custSummary"></div>
+          <button class="btn" id="custAdd" style="width:100%;margin-top:16px;" disabled>Add to cart</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="/assets/logo-small.webp" alt="Made by J logo">
+          <span class="brand-name">Made by J<small style="display:block;font-family:var(--hand);color:var(--ember);font-size:1.05rem;">Woodworking</small></span>
+        </div>
+        <p style="color:var(--pine);max-width:34ch;">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="/index.html">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/customize.html">Customize</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <a href="mailto:hello@madebyj-woodworking.com">hello@madebyj-woodworking.com</a>
+        <a href="/contact.html">Commission a board</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>&copy; <span data-year></span> Made by J Woodworking. All rights reserved.</span>
+      <span>Built &amp; burned by hand.</span>
+    </div>
+  </footer>
+  <script src="/js/site.js"></script>
+</body>
+</html>

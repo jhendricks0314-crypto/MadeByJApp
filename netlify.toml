@@ -1,18 +1,35 @@
 # Made by J Woodworking — Netlify configuration
 
 [build]
+  command = "python3 build_pages.py"
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+  # bundle catalog.json (read server-side by the checkout function)
+  included_files = ["public/catalog.json"]
 
-# Pretty URLs and SPA-style fallbacks are not needed (multi-page static site),
-# but we make sure the bare domain serves the home page.
+# Bare domain serves the home page
 [[redirects]]
   from = "/"
   to = "/index.html"
   status = 200
+
+# Retired pages -> their replacements
+[[redirects]]
+  from = "/shop.html"
+  to = "/gallery.html"
+  status = 301
+[[redirects]]
+  from = "/build.html"
+  to = "/customize.html"
+  status = 301
+# Admin page removed entirely
+[[redirects]]
+  from = "/admin.html"
+  to = "/"
+  status = 301
 
 # Security + caching headers
 [[headers]]
@@ -26,6 +43,11 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/catalog/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/css/*"
