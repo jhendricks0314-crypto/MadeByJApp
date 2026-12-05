@@ -288,3 +288,59 @@ liveRefreshGallery();
 
   window.addEventListener("resize", function () { if (lb && !lb.hidden && zoom !== 1) resetZoom(); });
 })();
+
+/* ============================================================
+   Contact form -> a plain email.
+   There is no server behind this site, so the form composes a
+   message and hands it to the visitor's own email app, addressed
+   to the shop. Without JavaScript the form's mailto action does
+   roughly the same thing, and the address is printed underneath
+   either way, so there is always a route that works.
+   ============================================================ */
+(function () {
+  var f = document.getElementById("contactForm");
+  if (!f) return;
+  var to = (f.getAttribute("action") || "").replace(/^mailto:/i, "").trim();
+  if (!to) return;
+  var status = document.getElementById("formStatus");
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? el.value.trim() : "";
+  }
+
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();                       // never POST — that is what 404'd before
+    var name = val("name"), email = val("email"), phone = val("phone");
+    var subject = val("subject"), message = val("message");
+
+    var subjectLine = subject ? subject : "Website enquiry";
+    if (name) subjectLine += " — " + name;
+
+    var lines = [];
+    if (name) lines.push("Name: " + name);
+    if (email) lines.push("Email: " + email);
+    if (phone) lines.push("Phone: " + phone);
+    if (subject) lines.push("About: " + subject);
+    lines.push("", message, "", "Sent from madebyj-woodworking.com");
+
+    var href = "mailto:" + to +
+      "?subject=" + encodeURIComponent(subjectLine) +
+      "&body=" + encodeURIComponent(lines.join("\n"));
+
+    // Clicking a real link is more reliable than assigning location.href for
+    // mailto:, especially on iOS Safari, and it leaves the page as it is.
+    var a = document.createElement("a");
+    a.href = href;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Your email app should be opening with the message ready to send. " +
+        "If nothing happens, email " + to + " directly — the address is just above.";
+    }
+  });
+})();

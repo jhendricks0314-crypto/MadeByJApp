@@ -1,0 +1,23 @@
+PUT YOUR GALLERY PHOTOS IN THIS FOLDER.
+
+Any .jpg, .jpeg, .png, .webp, .gif or .avif file you drop in here shows up
+in the gallery the next time the site is built - and Netlify builds on
+every deploy, so pushing the photos is all it takes. There is no list to
+keep up to date.
+
+ORDER
+  Photos appear in file-name order. To control the order, start the names
+  with numbers: 01-walnut-board.jpg, 02-maple-block.jpg, and so on.
+
+NAMES
+  The file name becomes the photo's description for screen readers and for
+  Google image search. It is never printed on the page.
+      walnut-river-board.jpg  ->  "Walnut River Board"
+  Camera names like IMG_4821.jpg are detected and given a generic
+  description instead, so they do no harm - but a real name is better.
+
+SUB-FOLDERS
+  You can group files into sub-folders if you like; the gallery shows them
+  all together in one grid either way.
+
+You can delete this file once you've added photos.

@@ -51,8 +51,15 @@ Netlify: build command `python3 build_pages.py`, publish directory `public`. The
 no npm dependencies and no serverless functions. Keep the Cloudflare DNS records
 grey-cloud (DNS only) with SSL/TLS set to Full.
 
-The contact form uses Netlify Forms (`data-netlify="true"`). Add a notification email
-under Netlify → Forms so submissions reach an inbox.
+The contact form has **no backend**. On submit it composes a message and hands it to the
+visitor's own email app, addressed to the shop's Gmail; the address and phone number are
+printed under the form as a fallback, and the form's `action` is a `mailto:` so it still
+does something sensible without JavaScript. Nothing is POSTed, so there is no endpoint to
+404 — which is what the previous Netlify Forms setup did when form detection was off.
+
+To switch to real form-to-inbox delivery instead, enable form detection in Netlify
+(Site configuration → Forms), restore `data-netlify="true"` with a `form-name` hidden
+input and a success page, and add a notification email under Netlify → Forms.
 
 ## Cache busting
 

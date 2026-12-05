@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 4, 2026 (rev 3)
+**Last updated:** December 4, 2026 (rev 4)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -57,8 +57,13 @@ description rather than a garbled one.
   keyboard ←/→, swipe (disabled while zoomed), and a "3 / 10" counter. Closes via the
   X button, Escape, or clicking the dark area. Focus is trapped and restored, and zoom
   resets on navigate and on close.
-- **Contact** — Netlify form plus email, phone, Facebook and Instagram. The same
-  details appear in the footer of every page.
+- **Contact** — a backend-free form: on submit it composes a `mailto:` (via a clicked
+  temporary anchor, which is more reliable than setting `location.href`, especially on
+  iOS Safari) addressed to the shop's Gmail, and shows an inline confirmation. The
+  form's own `action` is the same `mailto:`, so it degrades without JavaScript, and the
+  address and phone are printed under the form. Netlify Forms was removed: with form
+  detection off, the POST to `/contact-success.html` returned **404**. The thank-you
+  page went with it. Email, phone, Facebook and Instagram also sit in every footer.
 - **About** — carries a real photo of the market stand (`assets/about-booth-*.{webp,jpg}`,
   served via `<picture>` with a srcset at 800w/1400w and a JPEG fallback for old Safari).
   It replaced a gradient placeholder.
@@ -131,7 +136,9 @@ Five sweeps, each re-run after fixes, all clean:
    name. Prefix with `01-`, `02-` to control order. The folder ships empty by design;
    the generated placeholder textures were removed at the owner's request, and with no
    photos the Gallery renders a "photos on the way" block. (The About photo is real.)
-2. **Add a Netlify Forms notification email** so contact submissions reach an inbox.
+2. **Optional:** if form-to-inbox delivery is wanted instead of the visitor's mail app,
+   enable form detection in Netlify (Site configuration → Forms), restore the
+   `data-netlify` markup plus a success page, and add a notification email.
 3. **Submit `sitemap.xml` to Google Search Console**, and set up a Google Business
    Profile — for a local shop that is usually the biggest search win.
 4. **Verify on real hardware.** Phones were emulated in Chromium; actual Safari and

@@ -295,7 +295,7 @@ about_body = f"""
     <div class="wrap">
       <p class="eyebrow">The shop behind the boards</p>
       <h1>About Made by J</h1>
-      <p class="lede">Sawdust, patience, and a wood-burner.</p>
+      <p class="lede">Sawdust, patience, and a laser engraver.</p>
     </div>
   </section>
   <section class="section">
@@ -315,9 +315,9 @@ about_body = f"""
       </figure>
       <div class="prose">
         <h2>Where it starts</h2>
-        <p>Made by J started the way most good things do &mdash; with a single board, a borrowed wood-burner, and the stubborn idea that something handmade beats something mass-produced every time.</p>
-        <p>What began as gifts for family turned into commissions for friends, and then for strangers who'd seen one on a wall and wanted their own. Every piece is still made the same way: chosen by hand, sanded smooth, and burned line by line.</p>
-        <p>No two boards are the same, and that's the point. The grain decides part of it, the design decides the rest, and your story ties it together.</p>
+        <p>Made By J started the way most good things do &mdash; with an idea, a laser engraver, and the stubborn idea that something handmade beats something mass-produced every time.</p>
+        <p>It began with watching videos of people making boards and thinking, <em>I could do that too</em>. I started making unique patterns and trying new wood types, and fell in love with the contrast of colors, textures and grain patterns. I started small, selling to friends and gifting boards to family. Then I started getting inquiries about commission work, everything from planter boxes to loft beds to specialized Father's Day gifts.</p>
+        <p>Every piece I make uses pieces I chose by hand, cut, routed, sanded, lasered and oiled. No two boards will ever be the same, and I like it that way. The design, grain patterns, colors and contrasts make each board unique to you and your story.</p>
       </div>
     </div>
   </section>
@@ -327,9 +327,9 @@ about_body = f"""
       <p class="eyebrow">How a board comes together</p>
       <h2 style="margin:0 0 30px;">From log to legacy</h2>
       <div class="features" style="text-align:left;">
-        <div class="feature"><div class="icn" aria-hidden="true">&#9312;</div><h3>Choose the wood</h3><p>A solid board is picked for its grain and character &mdash; knots and rings welcome.</p></div>
-        <div class="feature"><div class="icn" aria-hidden="true">&#9313;</div><h3>Burn the design</h3><p>Your monogram, motif, or motto is wood-burned by hand, freehand and slow.</p></div>
-        <div class="feature"><div class="icn" aria-hidden="true">&#9314;</div><h3>Finish &amp; seal</h3><p>Sanded, sealed, and ready to hang or serve &mdash; built to hold up for years.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#9312;</div><h3>Choose the wood</h3><p>Every piece starts with boards chosen by hand for their color, contrast and grain.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#9313;</div><h3>Cut, route &amp; sand</h3><p>Cut to size, edges routed, then sanded until the pattern and texture come through.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#9314;</div><h3>Laser &amp; oil</h3><p>The design is lasered in, then the whole board is oiled and finished to last.</p></div>
       </div>
     </div>
   </section>
@@ -347,8 +347,8 @@ about_body = f"""
 write("about.html", head_and_header(
     "about",
     "About the Shop | Made by J Woodworking",
-    "The story behind Made by J Woodworking — handmade, wood-burned boards made one at a time, "
-    "from choosing the wood to sealing the finished piece.",
+    "The story behind Made by J Woodworking: handmade boards and custom commissions, from "
+    "choosing wood for its grain and contrast to the final coat of oil.",
     "about.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("About", "about.html")]),
                 {"@context": "https://schema.org", "@type": "AboutPage",
@@ -488,9 +488,7 @@ contact_body = f"""
       <div>
         <h2 style="margin-top:0;">Send a message</h2>
         <p class="lede" style="font-size:1.05rem;">Tell the shop what you're after. For custom work, a few details about size, wording, and the occasion go a long way.</p>
-        <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/contact-success.html">
-          <input type="hidden" name="form-name" value="contact">
-          <p class="hidden"><label>Don't fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <form id="contactForm" name="contact" method="post" enctype="text/plain" action="mailto:{EMAIL}">
           <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
           <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="phone">Phone <span class="opt-tag">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -505,6 +503,10 @@ contact_body = f"""
           </div>
           <div class="field"><label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea></div>
           <button class="btn" type="submit">Send message</button>
+          <p class="form-note">This opens your own email app with the message filled in, addressed to
+            <a href="mailto:{EMAIL}">{EMAIL}</a>. You can always write there directly, or call
+            <a href="tel:{PHONE_TEL}">{PHONE_TEXT}</a>.</p>
+          <p class="form-status" id="formStatus" role="status" hidden></p>
         </form>
       </div>
       <div>
@@ -533,27 +535,6 @@ write("contact.html", head_and_header(
                  "publisher": {"@id": SITE + "/#organization"}}]
 ), contact_body)
 
-# ---------------------------------------------------------------- CONTACT SUCCESS
-success_body = f"""
-  <section class="section center" style="min-height:55vh;display:flex;align-items:center;">
-    <div class="wrap">
-      <div data-flame aria-hidden="true" style="margin:0 auto 18px;max-width:300px;"></div>
-      <h1 style="font-size:clamp(2rem,5vw,3rem);">Message sent &mdash; thank you.</h1>
-      <p class="lede center" style="margin:10px auto 28px;">The workshop will get back to you soon. In the meantime, have a look around.</p>
-      <div class="btn-row">
-        <a class="btn" href="/gallery.html">Browse the gallery</a>
-        <a class="btn btn--ghost" href="/">Back home</a>
-      </div>
-    </div>
-  </section>
-"""
-write("contact-success.html", head_and_header(
-    "contact", "Message sent | Made by J Woodworking",
-    "Thanks for reaching out to Made by J Woodworking. Your message is on its way to the "
-    "workshop, and you can expect a reply soon.",
-    "contact-success.html", robots="noindex, follow", structured=[ORG_LD]
-), success_body)
-
 # ---------------------------------------------------------------- SITEMAP
 pages = [("", "1.0"), ("about.html", "0.8"), ("gallery.html", "0.9"), ("contact.html", "0.8")]
 sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -568,7 +549,7 @@ print("wrote sitemap.xml")
 open(os.path.join(OUT, "robots.txt"), "w").write(
     "User-agent: *\n"
     "Allow: /\n"
-    "Disallow: /contact-success.html\n\n"
+    "\n"
     f"Sitemap: {SITE}/sitemap.xml\n"
 )
 print("wrote robots.txt")

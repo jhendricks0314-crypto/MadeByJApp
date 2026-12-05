@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /contact-success.html
 
 Sitemap: https://madebyj-woodworking.com/sitemap.xml

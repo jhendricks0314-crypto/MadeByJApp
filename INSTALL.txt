@@ -42,8 +42,24 @@ These appear on the Contact page and in the footer of every page.
 To change any of them, edit the block near the top of build_pages.py
 marked "SITE CONSTANTS", then rebuild. They update everywhere at once.
 
-The contact form uses Netlify Forms. In Netlify, go to Forms and add a
-notification email so submissions land in your inbox.
+HOW THE CONTACT FORM SENDS
+  When someone fills in the form and presses Send, their own email app
+  opens with the message already written out and addressed to
+  madebyj.woodworking@gmail.com. They press send; it arrives from their
+  address, so you can just hit Reply.
+
+  Nothing is posted to a server, so there is nothing that can 404 and
+  nothing to configure. Your email address and phone number are also
+  printed under the form, and on the right-hand side of the page, so
+  anyone whose email app doesn't open can still reach you.
+
+  IF YOU'D RATHER SUBMISSIONS LAND STRAIGHT IN YOUR INBOX
+  (without the visitor's email app opening at all) Netlify can do that:
+     1. In Netlify: Site configuration -> Forms -> enable form detection.
+     2. Redeploy the site.
+     3. Netlify -> Forms -> add a notification email.
+  That needs the form markup switched back over - ask and it's a small
+  change.
 
 ------------------------------------------------------------------------
 3) THE GALLERY — just add photos to the folder
