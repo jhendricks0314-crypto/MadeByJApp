@@ -488,7 +488,10 @@ contact_body = f"""
       <div>
         <h2 style="margin-top:0;">Send a message</h2>
         <p class="lede" style="font-size:1.05rem;">Tell the shop what you're after. For custom work, a few details about size, wording, and the occasion go a long way.</p>
-        <form id="contactForm" name="contact" method="post" enctype="text/plain" action="mailto:{EMAIL}">
+        <form id="contactForm" name="contact" method="POST" data-netlify="true"
+              netlify-honeypot="bot-field" action="/contact-success.html" data-fallback-email="{EMAIL}">
+          <input type="hidden" name="form-name" value="contact">
+          <p class="hidden"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
           <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="phone">Phone <span class="opt-tag">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -502,9 +505,9 @@ contact_body = f"""
             </select>
           </div>
           <div class="field"><label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea></div>
-          <button class="btn" type="submit">Send message</button>
-          <p class="form-note">This opens your own email app with the message filled in, addressed to
-            <a href="mailto:{EMAIL}">{EMAIL}</a>. You can always write there directly, or call
+          <button class="btn" id="contactSubmit" type="submit">Send message</button>
+          <p class="form-note">Your message goes straight to the workshop's inbox. Prefer to write
+            yourself? <a href="mailto:{EMAIL}">{EMAIL}</a> &middot;
             <a href="tel:{PHONE_TEL}">{PHONE_TEXT}</a>.</p>
           <p class="form-status" id="formStatus" role="status" hidden></p>
         </form>
@@ -535,6 +538,29 @@ write("contact.html", head_and_header(
                  "publisher": {"@id": SITE + "/#organization"}}]
 ), contact_body)
 
+# ------------------------------------------------- CONTACT SUCCESS (no-JS path)
+# With JavaScript on, the form submits in the background and shows an inline
+# confirmation. With it off, Netlify redirects here after accepting the post.
+success_body = f"""
+  <section class="section center" style="min-height:55vh;display:flex;align-items:center;">
+    <div class="wrap">
+      <div data-flame aria-hidden="true" style="margin:0 auto 18px;max-width:300px;"></div>
+      <h1 style="font-size:clamp(2rem,5vw,3rem);">Message sent &mdash; thank you.</h1>
+      <p class="lede center" style="margin:10px auto 28px;">It's on its way to the workshop and you'll get a reply soon. In the meantime, have a look around.</p>
+      <div class="btn-row">
+        <a class="btn" href="/gallery.html">Browse the gallery</a>
+        <a class="btn btn--ghost" href="/">Back home</a>
+      </div>
+    </div>
+  </section>
+"""
+write("contact-success.html", head_and_header(
+    "contact", "Message sent | Made by J Woodworking",
+    "Thanks for reaching out to Made by J Woodworking. Your message is on its way to the "
+    "workshop, and you can expect a reply soon.",
+    "contact-success.html", robots="noindex, follow", structured=[ORG_LD]
+), success_body)
+
 # ---------------------------------------------------------------- SITEMAP
 pages = [("", "1.0"), ("about.html", "0.8"), ("gallery.html", "0.9"), ("contact.html", "0.8")]
 sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -549,7 +575,7 @@ print("wrote sitemap.xml")
 open(os.path.join(OUT, "robots.txt"), "w").write(
     "User-agent: *\n"
     "Allow: /\n"
-    "\n"
+    "Disallow: /contact-success.html\n\n"
     f"Sitemap: {SITE}/sitemap.xml\n"
 )
 print("wrote robots.txt")

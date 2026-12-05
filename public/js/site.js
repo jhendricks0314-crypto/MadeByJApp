@@ -290,57 +290,79 @@ liveRefreshGallery();
 })();
 
 /* ============================================================
-   Contact form -> a plain email.
-   There is no server behind this site, so the form composes a
-   message and hands it to the visitor's own email app, addressed
-   to the shop. Without JavaScript the form's mailto action does
-   roughly the same thing, and the address is printed underneath
-   either way, so there is always a route that works.
+   Contact form.
+   The form is submitted in the background to Netlify Forms, which
+   emails the shop — the visitor's own email app is never involved.
+   If the host isn't accepting the form (for example form detection
+   is switched off in Netlify), we catch that and show the shop's
+   address with the message ready to go, instead of dumping the
+   visitor on a 404 page.
    ============================================================ */
 (function () {
   var f = document.getElementById("contactForm");
   if (!f) return;
-  var to = (f.getAttribute("action") || "").replace(/^mailto:/i, "").trim();
-  if (!to) return;
+  var btn = document.getElementById("contactSubmit");
   var status = document.getElementById("formStatus");
+  var fallbackTo = f.getAttribute("data-fallback-email") || "";
 
   function val(id) {
     var el = document.getElementById(id);
     return el && el.value ? el.value.trim() : "";
   }
-
-  f.addEventListener("submit", function (e) {
-    e.preventDefault();                       // never POST — that is what 404'd before
+  function say(html, kind) {
+    if (!status) return;
+    status.hidden = false;
+    status.className = "form-status " + (kind || "");
+    status.innerHTML = html;
+  }
+  function encodeForm(form) {
+    var parts = [], els = form.elements;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.name || el.disabled) continue;
+      if (el.type === "submit" || el.type === "button") continue;
+      parts.push(encodeURIComponent(el.name) + "=" + encodeURIComponent(el.value || ""));
+    }
+    return parts.join("&");
+  }
+  function mailtoFallback() {
     var name = val("name"), email = val("email"), phone = val("phone");
     var subject = val("subject"), message = val("message");
-
-    var subjectLine = subject ? subject : "Website enquiry";
-    if (name) subjectLine += " — " + name;
-
+    var subjectLine = (subject || "Website enquiry") + (name ? " \u2014 " + name : "");
     var lines = [];
     if (name) lines.push("Name: " + name);
     if (email) lines.push("Email: " + email);
     if (phone) lines.push("Phone: " + phone);
     if (subject) lines.push("About: " + subject);
-    lines.push("", message, "", "Sent from madebyj-woodworking.com");
-
-    var href = "mailto:" + to +
+    lines.push("", message);
+    return "mailto:" + fallbackTo +
       "?subject=" + encodeURIComponent(subjectLine) +
       "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+  function failed() {
+    if (btn) { btn.disabled = false; btn.textContent = "Send message"; }
+    say('Sorry &mdash; the message couldn\'t be sent automatically just now. ' +
+        'Please email <a href="mailto:' + fallbackTo + '">' + fallbackTo + '</a>, ' +
+        'or <a href="' + mailtoFallback() + '">open it in your email app</a> with ' +
+        'everything already filled in.', "is-error");
+  }
 
-    // Clicking a real link is more reliable than assigning location.href for
-    // mailto:, especially on iOS Safari, and it leaves the page as it is.
-    var a = document.createElement("a");
-    a.href = href;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+  f.addEventListener("submit", function (e) {
+    if (typeof fetch !== "function") return;     // very old browser: let it post normally
+    e.preventDefault();
+    if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
+    say("Sending\u2026", "");
 
-    if (status) {
-      status.hidden = false;
-      status.textContent = "Your email app should be opening with the message ready to send. " +
-        "If nothing happens, email " + to + " directly — the address is just above.";
-    }
+    fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: encodeForm(f)
+    }).then(function (res) {
+      if (!res.ok) { failed(); return; }
+      f.reset();
+      if (btn) { btn.disabled = false; btn.textContent = "Send message"; }
+      say("Thanks &mdash; your message has been sent to the workshop. " +
+          "You'll get a reply at the address you gave.", "is-ok");
+    }).catch(function () { failed(); });
   });
 })();

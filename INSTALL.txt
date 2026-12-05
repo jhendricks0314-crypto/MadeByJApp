@@ -42,24 +42,30 @@ These appear on the Contact page and in the footer of every page.
 To change any of them, edit the block near the top of build_pages.py
 marked "SITE CONSTANTS", then rebuild. They update everywhere at once.
 
-HOW THE CONTACT FORM SENDS
-  When someone fills in the form and presses Send, their own email app
-  opens with the message already written out and addressed to
-  madebyj.woodworking@gmail.com. They press send; it arrives from their
-  address, so you can just hit Reply.
+HOW THE CONTACT FORM SENDS  ***ONE-TIME SETUP NEEDED***
+  The form sends straight to your inbox through Netlify Forms. Netlify
+  does not switch this on by itself, and until you do, submissions fail
+  (that is what the 404 was). It takes about a minute, once:
 
-  Nothing is posted to a server, so there is nothing that can 404 and
-  nothing to configure. Your email address and phone number are also
-  printed under the form, and on the right-hand side of the page, so
-  anyone whose email app doesn't open can still reach you.
+     1. Netlify -> your site -> Site configuration -> Forms
+        -> turn ON form detection.
+     2. Deploy the site again (push any change, or hit "Trigger deploy").
+        Netlify only finds forms while it is building, so this step is
+        what makes it notice the contact form.
+     3. Netlify -> Forms -> click the "contact" form -> Settings &
+        notifications -> add an email notification to
+        madebyj.woodworking@gmail.com.
+     4. Send yourself a test message from the live site.
 
-  IF YOU'D RATHER SUBMISSIONS LAND STRAIGHT IN YOUR INBOX
-  (without the visitor's email app opening at all) Netlify can do that:
-     1. In Netlify: Site configuration -> Forms -> enable form detection.
-     2. Redeploy the site.
-     3. Netlify -> Forms -> add a notification email.
-  That needs the form markup switched back over - ask and it's a small
-  change.
+  After that, every submission arrives as an email and is also stored in
+  Netlify -> Forms so nothing is ever lost. The free plan covers 100
+  submissions a month, which is plenty for a shop this size.
+
+  IF SOMETHING IS WRONG WITH THE SETUP
+  The visitor does NOT get an error page. The form tells them it couldn't
+  send and shows your email address with their message ready to go, so
+  you still hear from them. Your email and phone are also printed under
+  the form and in the footer of every page.
 
 ------------------------------------------------------------------------
 3) THE GALLERY — just add photos to the folder

@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 4, 2026 (rev 4)
+**Last updated:** December 4, 2026 (rev 5)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -57,13 +57,12 @@ description rather than a garbled one.
   keyboard ←/→, swipe (disabled while zoomed), and a "3 / 10" counter. Closes via the
   X button, Escape, or clicking the dark area. Focus is trapped and restored, and zoom
   resets on navigate and on close.
-- **Contact** — a backend-free form: on submit it composes a `mailto:` (via a clicked
-  temporary anchor, which is more reliable than setting `location.href`, especially on
-  iOS Safari) addressed to the shop's Gmail, and shows an inline confirmation. The
-  form's own `action` is the same `mailto:`, so it degrades without JavaScript, and the
-  address and phone are printed under the form. Netlify Forms was removed: with form
-  detection off, the POST to `/contact-success.html` returned **404**. The thank-you
-  page went with it. Email, phone, Facebook and Instagram also sit in every footer.
+- **Contact** — the form posts to **Netlify Forms** via `fetch` so it submits in the
+  background and the visitor's mail app is never opened. Requires form detection to be
+  ON in Netlify plus a redeploy; with it off, every submission 404s (the original bug).
+  A failed POST is caught and replaced with an inline fallback showing the shop's email
+  and a prefilled `mailto:`, so a misconfiguration can never show a visitor a 404 again.
+  No-JS submissions post normally and land on `/contact-success.html`.
 - **About** — carries a real photo of the market stand (`assets/about-booth-*.{webp,jpg}`,
   served via `<picture>` with a srcset at 800w/1400w and a JPEG fallback for old Safari).
   It replaced a gradient placeholder.
@@ -136,9 +135,10 @@ Five sweeps, each re-run after fixes, all clean:
    name. Prefix with `01-`, `02-` to control order. The folder ships empty by design;
    the generated placeholder textures were removed at the owner's request, and with no
    photos the Gallery renders a "photos on the way" block. (The About photo is real.)
-2. **Optional:** if form-to-inbox delivery is wanted instead of the visitor's mail app,
-   enable form detection in Netlify (Site configuration → Forms), restore the
-   `data-netlify` markup plus a success page, and add a notification email.
+2. **REQUIRED — turn on Netlify form detection** (Site configuration → Forms), redeploy,
+   then add an email notification to madebyj.woodworking@gmail.com under Netlify → Forms.
+   Until this is done the contact form cannot deliver; it will show its fallback message
+   instead. Free plan covers 100 submissions/month.
 3. **Submit `sitemap.xml` to Google Search Console**, and set up a Google Business
    Profile — for a local shop that is usually the biggest search win.
 4. **Verify on real hardware.** Phones were emulated in Chromium; actual Safari and

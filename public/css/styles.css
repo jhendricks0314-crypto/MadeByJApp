@@ -330,3 +330,6 @@ html.lb-locked{overflow:hidden;}
 .form-note a{overflow-wrap:break-word;word-break:break-word;padding:4px 0;}
 .form-status{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--ember);
   background:var(--cream-d);border-radius:var(--radius);font-size:.95rem;color:var(--char);}
+.form-status.is-ok{border-left-color:#4a7c3f;}
+.form-status.is-error{border-left-color:#a33b2a;}
+.form-status a{color:var(--ember-d);}
