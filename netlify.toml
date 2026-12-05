@@ -1,43 +1,53 @@
 # Made by J Woodworking — Netlify configuration
+# Informational static site. No functions, no npm dependencies.
 
 [build]
   command = "python3 build_pages.py"
   publish = "public"
-  functions = "netlify/functions"
 
-[functions]
-  node_bundler = "esbuild"
-  # bundle catalog.json (read server-side by the checkout function)
-  included_files = ["public/catalog.json"]
-
-# Bare domain serves the home page
+# ---------------------------------------------------------------- REDIRECTS
+# Consolidate the home page on one URL (helps SEO: one canonical address).
 [[redirects]]
-  from = "/"
-  to = "/index.html"
-  status = 200
+  from = "/index.html"
+  to = "/"
+  status = 301
 
-# Retired pages -> their replacements
+# Retired pages -> their closest replacement, so old links and anything
+# already indexed by Google lands somewhere useful instead of a 404.
+[[redirects]]
+  from = "/customize.html"
+  to = "/contact.html"
+  status = 301
+[[redirects]]
+  from = "/build.html"
+  to = "/contact.html"
+  status = 301
 [[redirects]]
   from = "/shop.html"
   to = "/gallery.html"
   status = 301
 [[redirects]]
-  from = "/build.html"
-  to = "/customize.html"
+  from = "/order-success.html"
+  to = "/"
   status = 301
-# Admin page removed entirely
+[[redirects]]
+  from = "/order-cancel.html"
+  to = "/"
+  status = 301
 [[redirects]]
   from = "/admin.html"
   to = "/"
   status = 301
 
-# Security + caching headers
+# ---------------------------------------------------------------- HEADERS
 [[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+    Strict-Transport-Security = "max-age=31536000"
 
 [[headers]]
   for = "/assets/*"
@@ -58,3 +68,8 @@
   for = "/js/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/catalog.json"
+  [headers.values]
+    Cache-Control = "public, max-age=300"

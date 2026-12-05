@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Order Approvals — Made by J (private)</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <style>
+    :root{ --char:#2b1d12; --ember:#b5531f; --paper:#fffdf8; --cream:#f3ecdd; --cream-d:#e3d6bd; --grain:#7a6a55; }
+    *{box-sizing:border-box;}
+    body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--cream);color:var(--char);margin:0;padding:32px 16px;}
+    .wrap{max-width:640px;margin:0 auto;}
+    h1{font-size:1.4rem;margin:0 0 4px;}
+    .sub{color:var(--grain);margin:0 0 22px;font-size:.95rem;}
+    .card{background:var(--paper);border:1px solid var(--cream-d);border-radius:12px;padding:20px;box-shadow:0 4px 14px rgba(43,29,18,.08);margin-bottom:18px;}
+    label{display:block;font-weight:600;margin:12px 0 4px;font-size:.9rem;}
+    input{width:100%;padding:10px 12px;border:2px solid var(--cream-d);border-radius:8px;font-size:1rem;background:#fff;}
+    input:focus{outline:none;border-color:var(--ember);}
+    .row{display:flex;gap:10px;margin-top:18px;}
+    button{flex:1;padding:12px;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;}
+    .approve{background:#1f7a3d;color:#fff;}
+    .decline{background:#b5331f;color:#fff;}
+    .ghost{background:var(--cream-d);color:var(--char);}
+    button:disabled{opacity:.5;cursor:default;}
+    .hint{font-size:.82rem;color:var(--grain);margin-top:6px;}
+    .out{margin-top:16px;padding:12px;border-radius:8px;font-size:.92rem;white-space:pre-wrap;display:none;}
+    .out.ok{background:#e7f5ec;color:#11502a;display:block;}
+    .out.err{background:#fbe9e7;color:#7a1d12;display:block;}
+    .preview{margin-top:14px;text-align:center;}
+    .preview img{max-width:100%;border:1px solid var(--cream-d);border-radius:8px;}
+    code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:.85em;}
+    .note{font-size:.82rem;color:var(--grain);line-height:1.5;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Order Approvals</h1>
+    <p class="sub">Private page. Review a custom order, then capture (charge) or cancel (release the hold).</p>
+
+    <div class="card">
+      <label for="token">Owner token</label>
+      <input id="token" type="password" placeholder="Your OWNER_TOKEN" autocomplete="off">
+      <p class="hint">Stored only in this tab for the session. Never share it.</p>
+
+      <label for="orderId">Order ID</label>
+      <input id="orderId" type="text" placeholder="cs_… (Checkout Session) or pi_… (PaymentIntent)">
+      <p class="hint">Find it in your order email or the Stripe Dashboard.</p>
+
+      <label for="designKey">Design image key <span style="font-weight:400;color:var(--grain);">(optional)</span></label>
+      <input id="designKey" type="text" placeholder="designs/2025-06-21/…png">
+      <p class="hint">From the order email. Lets you preview the artwork below before deciding.</p>
+
+      <div class="row">
+        <button class="ghost" id="loadBtn" type="button">Preview design</button>
+      </div>
+      <div class="preview" id="preview"></div>
+
+      <div class="row">
+        <button class="approve" id="approveBtn" type="button">✓ Approve &amp; charge</button>
+        <button class="decline" id="declineBtn" type="button">✕ Decline &amp; release</button>
+      </div>
+
+      <div class="out" id="out"></div>
+    </div>
+
+    <div class="card">
+      <p class="note">
+        <strong>How this works.</strong> When a customer checks out, their card is <em>authorized</em> (a hold) but not charged.
+        <strong>Approve</strong> captures the payment — that's when they're charged. <strong>Decline</strong> cancels the
+        authorization and the hold is released, with no charge and no refund. Holds typically expire after about 7 days, so
+        review promptly. You can also do all of this directly in the Stripe Dashboard (Payments → click the uncaptured
+        payment → Capture / Cancel) — this page is just a one-click convenience.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const out = $("out");
+    function show(msg, ok){ out.className = "out " + (ok ? "ok" : "err"); out.textContent = msg; }
+
+    // Remember the token for this tab only (not localStorage — sessionStorage
+    // clears when the tab closes, and this is a private device workflow).
+    try {
+      const saved = sessionStorage.getItem("mbj_owner_token");
+      if (saved) $("token").value = saved;
+      $("token").addEventListener("change", () => {
+        try { sessionStorage.setItem("mbj_owner_token", $("token").value); } catch(_){}
+      });
+    } catch(_){}
+
+    $("loadBtn").addEventListener("click", () => {
+      const token = $("token").value.trim();
+      const key = $("designKey").value.trim();
+      const box = $("preview");
+      if (!token || !key) { show("Enter your token and a design key to preview.", false); return; }
+      const url = `/.netlify/functions/get-design?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`;
+      box.innerHTML = `<img src="${url}" alt="design" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'Could not load that image (check the key/token).',style:'color:#b5331f'}))">`;
+      out.className = "out";
+    });
+
+    async function decide(action){
+      const token = $("token").value.trim();
+      const id = $("orderId").value.trim();
+      if (!token) { show("Enter your owner token.", false); return; }
+      if (!id) { show("Enter an order ID.", false); return; }
+      const verb = action === "approve" ? "Approving" : "Declining";
+      [$("approveBtn"),$("declineBtn")].forEach(b=>b.disabled=true);
+      show(verb + "…", true);
+      try {
+        const r = await fetch("/.netlify/functions/order-decision", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+token },
+          body: JSON.stringify({ action, id })
+        });
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          if (d.action === "approved") {
+            show(`✓ Approved. The customer was charged $${(d.amount/100).toFixed(2)} ${String(d.currency||"").toUpperCase()}. Status: ${d.status}.`, true);
+          } else {
+            show(`✕ Declined. The authorization was released — no charge. Status: ${d.status}.`, true);
+          }
+        } else {
+          show("Error: " + (d.error || ("HTTP "+r.status)) + (d.status ? `\n(current status: ${d.status})` : ""), false);
+        }
+      } catch(e){
+        show("Request failed. Are you on the deployed site with functions enabled?", false);
+      }
+      [$("approveBtn"),$("declineBtn")].forEach(b=>b.disabled=false);
+    }
+
+    $("approveBtn").addEventListener("click", () => decide("approve"));
+    $("declineBtn").addEventListener("click", () => decide("decline"));
+  </script>
+</body>
+</html>

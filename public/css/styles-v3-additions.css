@@ -1,0 +1,56 @@
+/* ============================================================
+   Made by J Woodworking — v3 additions
+   APPEND this block to the END of public/css/styles.css.
+   It styles the SVG-upload control, the per-design delete button,
+   the drag-and-drop highlight, and the "how it works" panel.
+   Nothing here overrides existing rules.
+   ============================================================ */
+
+/* Drag-and-drop highlight on the stage */
+.stage.drop-hot{
+  outline:3px dashed var(--ember);
+  outline-offset:-6px;
+  background:repeating-linear-gradient(45deg,#f3ead8,#f3ead8 12px,#ece0c8 12px,#ece0c8 24px);
+}
+
+/* Per-design delete (×) button — shows only on the selected design */
+.decal .decal-del{
+  position:absolute;top:-13px;left:-13px;width:24px;height:24px;border-radius:50%;
+  border:2px solid #fff;background:#b5331f;color:#fff;cursor:pointer;line-height:1;
+  font-size:15px;font-weight:700;padding:0;display:none;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px var(--shadow);touch-action:none;
+}
+.decal.selected .decal-del{display:flex;}
+.decal .decal-del:hover{background:#8f2818;}
+
+/* The SVG host wrapper inside a decal (so handles sit above the art) */
+.decal .svg-host{width:100%;}
+.decal .svg-host svg{width:100%;height:auto;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15));}
+
+/* Upload control */
+.upload-zone{
+  border:2px dashed var(--cream-d);border-radius:var(--radius);
+  padding:16px;text-align:center;background:var(--paper);
+}
+.upload-btn{
+  display:inline-block;cursor:pointer;border:2px solid var(--char);background:var(--char);color:var(--cream);
+  border-radius:var(--radius);padding:10px 18px;font-family:var(--display);font-size:.8rem;letter-spacing:.04em;
+  transition:background .2s,color .2s,transform .15s;
+}
+.upload-btn:hover{background:transparent;color:var(--char);transform:translateY(-1px);}
+.upload-hint{margin:10px 0 0;font-size:.82rem;color:var(--grain);line-height:1.5;}
+
+/* "How customizing works" disclosure */
+.how-it-works{
+  margin-top:18px;border-top:1px solid var(--cream-d);padding-top:14px;
+}
+.how-it-works summary{
+  cursor:pointer;font-family:var(--display);font-size:.82rem;letter-spacing:.03em;color:var(--char);
+  list-style:none;
+}
+.how-it-works summary::-webkit-details-marker{display:none;}
+.how-it-works summary::before{content:"▸ ";color:var(--ember);}
+.how-it-works[open] summary::before{content:"▾ ";}
+.how-it-works ul{margin:10px 0 0;padding-left:18px;}
+.how-it-works li{margin:6px 0;color:var(--grain);font-size:.9rem;line-height:1.5;}
+.how-it-works li strong{color:var(--char);}

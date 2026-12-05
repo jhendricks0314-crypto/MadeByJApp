@@ -1,0 +1,38 @@
+<!-- ===================================================================
+     Customize page — v3 panel additions (MANUAL FALLBACK)
+     Only needed if apply_v3_changes.py could not edit build_pages.py.
+     Add the "Step 3 / Upload" block into the customize <div class="panel">
+     just BEFORE the <div class="summary" id="custSummary"></div> line,
+     and add the toolbar buttons "Remove selected" / "Clear all".
+     Also ensure these scripts load on the customize page, after site.js's
+     __CUSTOMIZE__ data:
+        <script src="/js/customizer.js"></script>
+        <script src="/auth/clerk-config.js"></script>
+        <script src="/auth/clerk-auth.js"></script>
+     ==================================================================== -->
+
+<!-- Toolbar: these two buttons are added alongside the existing controls -->
+<!-- (the originals: smaller / bigger / rotateL / rotateR / center / remove) -->
+<button data-ctl="remove">Remove selected</button>
+<button data-ctl="clear">Clear all</button>
+
+<!-- Step 3: upload your own design (place before #custSummary) -->
+<p class="step" style="margin-top:22px;">Step 3 <span style="font-weight:400;color:var(--grain);font-family:var(--display);font-size:.8rem;">(optional)</span></p>
+<h3>Upload your own design</h3>
+<div class="upload-zone">
+  <input type="file" id="svgUpload" accept=".svg,image/svg+xml" multiple hidden>
+  <label for="svgUpload" class="upload-btn">⬆ Choose SVG file(s)</label>
+  <p class="upload-hint">SVG only, up to 1&nbsp;MB each. You can select several at once, or drag &amp; drop them onto the board. Your artwork stays private — it's only sent to the shop when you check out, and it's reviewed before your card is charged.</p>
+</div>
+
+<!-- After #custAdd, an optional explainer -->
+<details class="how-it-works">
+  <summary>How customizing works</summary>
+  <ul>
+    <li><strong>Mix and match.</strong> Add any number of the shop's motifs and your own uploaded SVGs to one board.</li>
+    <li><strong>Place freely.</strong> Drag to position, corner-dot to resize, top-dot to rotate. Tap a design to select it; the toolbar acts on your selection.</li>
+    <li><strong>Your uploads are private.</strong> Files you add live only in your browser. They're sent to the shop only when you check out — no one else can see them.</li>
+    <li><strong>Reviewed before charging.</strong> When your design includes an upload, your card is <em>authorized but not charged</em> at checkout. The shop reviews the artwork, then approves the charge — or releases the hold with nothing taken.</li>
+    <li><strong>We save your design.</strong> A picture of exactly what you arranged is sent to the shop with your order so it's burned the way you laid it out.</li>
+  </ul>
+</details>

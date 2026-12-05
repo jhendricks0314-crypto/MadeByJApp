@@ -7,10 +7,11 @@
     Scans every category folder under public/catalog, finds image files that
     are not yet listed in catalog.json, and adds them to the "products" map
     with:
-        price : 0     <-- a placeholder. SET THIS before you publish.
+        price : 0     <-- 0 hides the price on the site. Set a number to show one.
         title : a readable guess based on the file name (edit if you like).
 
-    - Entries that already exist are never changed (your titles/prices are safe).
+    - Entries that already exist are never changed (your titles, prices and
+      dimensions are safe).
     - If a brand-new category folder is found, it is registered in "sections"
       too, so the boards in it actually show up on the site.
     - Entries whose image file is missing are reported but NOT deleted.
@@ -172,7 +173,7 @@ if ($added.Count -gt 0 -or $newSections.Count -gt 0) {
         Write-Host ("Saved catalog.json  (+{0} product(s), +{1} section(s))." -f $added.Count, $newSections.Count) -ForegroundColor Cyan
         if ($added.Count -gt 0) {
             Write-Host "NEXT: open catalog.json and set the title + price for each new item." -ForegroundColor Magenta
-            Write-Host "      Anything left at price 0 will show as `$0 on the site - price it before publishing." -ForegroundColor Magenta
+            Write-Host "      Leave price at 0 to hide the price entirely, and dimensions blank to hide the size." -ForegroundColor Magenta
         }
 
         # --- Rebuild the static pages so the gallery actually shows the change ---
