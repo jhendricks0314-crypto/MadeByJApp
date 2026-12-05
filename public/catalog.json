@@ -1,321 +1,70 @@
 {
-    "_README":  "This file is the single source of truth for the gallery. Add a photo to public/catalog/<section>/ and add a matching entry under 'products'. price is in whole US dollars - leave it 0 (or omit it) to hide the price. dimensions is free text - leave it \"\" to hide the size line. 'sections' sets the category order on the Gallery page. Run build_pages.py (or push to deploy) to regenerate the pages.",
-    "currency":  "usd",
-    "sections":  [
-                     {
-                         "id":  "cutting-boards",
-                         "title":  "Cutting Boards"
-                     },
-                     {
-                         "id":  "tables",
-                         "title":  "Tables"
-                     },
-                     {
-                         "id":  "butcher-blocks",
-                         "title":  "Butcher Blocks"
-                     },
-                     {
-                         "id":  "american-flags",
-                         "title":  "American Flags"
-                     },
-                     {
-                         "id":  "bed-frames",
-                         "title":  "Bed Frames"
-                     },
-                     {
-                         "id":  "benches",
-                         "title":  "Benches"
-                     },
-                     {
-                         "id":  "decorative-pieces",
-                         "title":  "Decorative Pieces"
-                     }
-                 ],
-    "products":  {
-                     "cutting-boards/maple-round.jpg":  {
-                                                            "title":  "Maple Round Board",
-                                                            "price":  75,
-                                                            "dimensions":  "14\" diameter x 0.75\""
-                                                        },
-                     "cutting-boards/walnut-paddle.jpg":  {
-                                                              "title":  "Walnut Paddle Board",
-                                                              "price":  95,
-                                                              "dimensions":  "20\" x 9\" x 0.75\""
-                                                          },
-                     "cutting-boards/cherry-rectangle.jpg":  {
-                                                                 "title":  "Cherry Rectangle Board",
-                                                                 "price":  85,
-                                                                 "dimensions":  "16\" x 11\" x 0.75\""
-                                                             },
-                     "cutting-boards/pine-round.jpg":  {
-                                                           "title":  "Pine Round Board",
-                                                           "price":  60,
-                                                           "dimensions":  "12\" diameter x 0.75\""
-                                                       },
-                     "tables/walnut-river-slab.jpg":  {
-                                                          "title":  "Walnut River Table",
-                                                          "price":  1450,
-                                                          "dimensions":  "72\" x 36\" x 30\" tall"
-                                                      },
-                     "tables/live-edge-maple.jpg":  {
-                                                        "title":  "Live-Edge Maple Table",
-                                                        "price":  1200,
-                                                        "dimensions":  "60\" x 32\" x 30\" tall"
-                                                    },
-                     "tables/cherry-coffee-top.jpg":  {
-                                                          "title":  "Cherry Coffee Table Top",
-                                                          "price":  780,
-                                                          "dimensions":  "48\" x 24\" x 1.5\""
-                                                      },
-                     "butcher-blocks/maple-end-grain.jpg":  {
-                                                                "title":  "Maple End-Grain Block",
-                                                                "price":  165,
-                                                                "dimensions":  "18\" x 14\" x 2\""
-                                                            },
-                     "butcher-blocks/walnut-block.jpg":  {
-                                                             "title":  "Walnut Butcher Block",
-                                                             "price":  210,
-                                                             "dimensions":  "20\" x 16\" x 2.5\""
-                                                         },
-                     "butcher-blocks/checker-block.jpg":  {
-                                                              "title":  "Checkerboard Block",
-                                                              "price":  185,
-                                                              "dimensions":  "16\" x 16\" x 2\""
-                                                          },
-                     "american-flags/46Q7GXuy.jpg":  {
-                                                         "title":  "46Q7gxuy",
-                                                         "price":  0,
-                                                         "dimensions":  ""
-                                                     },
-                     "american-flags/Z1mNFv8R.jpg":  {
-                                                         "title":  "Z1mnfv8r",
-                                                         "price":  0,
-                                                         "dimensions":  ""
-                                                     },
-                     "bed-frames/fmICuHRK.jpg":  {
-                                                     "title":  "Fmicuhrk",
-                                                     "price":  0,
-                                                     "dimensions":  ""
-                                                 },
-                     "bed-frames/imWjS17c.jpg":  {
-                                                     "title":  "Imwjs17c",
-                                                     "price":  0,
-                                                     "dimensions":  ""
-                                                 },
-                     "bed-frames/nH-YK6Gw.jpg":  {
-                                                     "title":  "Nh Yk6gw",
-                                                     "price":  0,
-                                                     "dimensions":  ""
-                                                 },
-                     "benches/nZlqG_Ta.jpg":  {
-                                                  "title":  "Nzlqg Ta",
-                                                  "price":  0,
-                                                  "dimensions":  ""
-                                              },
-                     "decorative-pieces/_2NvFrzb.jpg":  {
-                                                            "title":  "2Nvfrzb",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/5mQ8-vgm.jpg":  {
-                                                            "title":  "5Mq8 Vgm",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/5TgOmb-p.jpg":  {
-                                                            "title":  "5Tgomb P",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/87S-dMxK.jpg":  {
-                                                            "title":  "87S Dmxk",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/9AAK6QQA.jpg":  {
-                                                            "title":  "9Aak6qqa",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/aynEQzeA.jpg":  {
-                                                            "title":  "Ayneqzea",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/bfJ5ovbd.jpg":  {
-                                                            "title":  "Bfj5ovbd",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/BqR-QR9j.jpg":  {
-                                                            "title":  "Bqr Qr9j",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/cMBtEXcb.jpg":  {
-                                                            "title":  "Cmbtexcb",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/cZK4lzoy.jpg":  {
-                                                            "title":  "Czk4lzoy",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/d5NBFp_N.jpg":  {
-                                                            "title":  "D5nbfp N",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/e1ib0t3F.jpg":  {
-                                                            "title":  "E1ib0t3f",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/EVpQ4hJj.jpg":  {
-                                                            "title":  "Evpq4hjj",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/G5880g_3.jpg":  {
-                                                            "title":  "G5880g 3",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/gxYbdv3t.jpg":  {
-                                                            "title":  "Gxybdv3t",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/HeiBAJAv.jpg":  {
-                                                            "title":  "Heibajav",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/i8AEsXBG.jpg":  {
-                                                            "title":  "I8aesxbg",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/J0eOO-uf.jpg":  {
-                                                            "title":  "J0eoo Uf",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/JvrSZLEw.jpg":  {
-                                                            "title":  "Jvrszlew",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/k6zYGBgT.jpg":  {
-                                                            "title":  "K6zygbgt",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/kuAYRGsl.jpg":  {
-                                                            "title":  "Kuayrgsl",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/lDHhdmHr.jpg":  {
-                                                            "title":  "Ldhhdmhr",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/mUku92zB.jpg":  {
-                                                            "title":  "Muku92zb",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/n2uMAlEU.jpg":  {
-                                                            "title":  "N2umaleu",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/NGm8t2xg.jpg":  {
-                                                            "title":  "Ngm8t2xg",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/OoUNrR1w.jpg":  {
-                                                            "title":  "Oounrr1w",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/plECiPjn.jpg":  {
-                                                            "title":  "Plecipjn",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/PYn8gsBL.jpg":  {
-                                                            "title":  "Pyn8gsbl",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/qeUbAbi4.jpg":  {
-                                                            "title":  "Qeubabi4",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/T1KI0oyd.jpg":  {
-                                                            "title":  "T1ki0oyd",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/tFJfh5va.jpg":  {
-                                                            "title":  "Tfjfh5va",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/u1zLGt0R.jpg":  {
-                                                            "title":  "U1zlgt0r",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/UaV0C38I.jpg":  {
-                                                            "title":  "Uav0c38i",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/v8jdaGRs.jpg":  {
-                                                            "title":  "V8jdagrs",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/wF6EDIq5.jpg":  {
-                                                            "title":  "Wf6ediq5",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/whvKti7G.jpg":  {
-                                                            "title":  "Whvkti7g",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/Wp0SoDnM.jpg":  {
-                                                            "title":  "Wp0sodnm",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "decorative-pieces/XhVtTCX0.jpg":  {
-                                                            "title":  "Xhvttcx0",
-                                                            "price":  0,
-                                                            "dimensions":  ""
-                                                        },
-                     "tables/4-8agCut.jpg":  {
-                                                 "title":  "4 8Agcut",
-                                                 "price":  0,
-                                                 "dimensions":  ""
-                                             },
-                     "tables/5B0bP9m3.jpg":  {
-                                                 "title":  "5B0bp9m3",
-                                                 "price":  0,
-                                                 "dimensions":  ""
-                                             },
-                     "tables/srrhiime.jpg":  {
-                                                 "title":  "Srrhiime",
-                                                 "price":  0,
-                                                 "dimensions":  ""
-                                             }
-                 }
+  "_README": "This file is the single source of truth for the gallery. Add a photo to public/catalog/<section>/ and add a matching entry under 'products'. price is in whole US dollars - leave it 0 (or omit it) to hide the price. dimensions is free text - leave it \"\" to hide the size line. 'sections' sets the category order on the Gallery page. Run build_pages.py (or push to deploy) to regenerate the pages.",
+  "currency": "usd",
+  "sections": [
+    {
+      "id": "cutting-boards",
+      "title": "Cutting Boards"
+    },
+    {
+      "id": "tables",
+      "title": "Tables"
+    },
+    {
+      "id": "butcher-blocks",
+      "title": "Butcher Blocks"
+    }
+  ],
+  "products": {
+    "cutting-boards/maple-round.jpg": {
+      "title": "Maple Round Board",
+      "price": 75,
+      "dimensions": "14\" diameter x 0.75\""
+    },
+    "cutting-boards/walnut-paddle.jpg": {
+      "title": "Walnut Paddle Board",
+      "price": 95,
+      "dimensions": "20\" x 9\" x 0.75\""
+    },
+    "cutting-boards/cherry-rectangle.jpg": {
+      "title": "Cherry Rectangle Board",
+      "price": 85,
+      "dimensions": "16\" x 11\" x 0.75\""
+    },
+    "cutting-boards/pine-round.jpg": {
+      "title": "Pine Round Board",
+      "price": 60,
+      "dimensions": "12\" diameter x 0.75\""
+    },
+    "tables/walnut-river-slab.jpg": {
+      "title": "Walnut River Table",
+      "price": 1450,
+      "dimensions": "72\" x 36\" x 30\" tall"
+    },
+    "tables/live-edge-maple.jpg": {
+      "title": "Live-Edge Maple Table",
+      "price": 1200,
+      "dimensions": "60\" x 32\" x 30\" tall"
+    },
+    "tables/cherry-coffee-top.jpg": {
+      "title": "Cherry Coffee Table Top",
+      "price": 780,
+      "dimensions": "48\" x 24\" x 1.5\""
+    },
+    "butcher-blocks/maple-end-grain.jpg": {
+      "title": "Maple End-Grain Block",
+      "price": 165,
+      "dimensions": "18\" x 14\" x 2\""
+    },
+    "butcher-blocks/walnut-block.jpg": {
+      "title": "Walnut Butcher Block",
+      "price": 210,
+      "dimensions": "20\" x 16\" x 2.5\""
+    },
+    "butcher-blocks/checker-block.jpg": {
+      "title": "Checkerboard Block",
+      "price": 185,
+      "dimensions": "16\" x 16\" x 2\""
+    }
+  }
 }

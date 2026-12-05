@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 4, 2026
+**Last updated:** December 4, 2026 (rev 2)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -51,11 +51,14 @@ public/               the deployed site
 
 ## Features
 
-- **Gallery** — horizontal carousels per category; each card shows title, dimensions,
-  price, and an "Ask about this" button that opens an email with the piece's name in
-  the subject.
-- **Lightbox** — click any photo for a full-screen view; arrows, keyboard ←/→, and
-  swipe; name + size + price in a caption at the bottom; focus is trapped and restored.
+- **Gallery** — a responsive grid of photographs grouped by category. **Pictures
+  only**: no titles, prices or dimensions are rendered. Each tile is a `<button>`, so
+  it is keyboard reachable. `title` survives in `alt` text and structured data.
+- **Photo viewer** — click a tile for a full-screen view with no caption. Click the
+  photo to zoom 2.5× centred on the click point, then drag to pan. Prev/next arrows,
+  keyboard ←/→, swipe (disabled while zoomed), and a "3 / 10" counter. Closes via the
+  X button, Escape, or clicking the dark area. Focus is trapped and restored, and zoom
+  resets on navigate and on close.
 - **Contact** — Netlify form plus email, phone, Facebook and Instagram. The same
   details appear in the footer of every page.
 - **Local live preview** — on `localhost` the gallery reads `catalog.json` in the
@@ -71,6 +74,12 @@ public/               the deployed site
 - **Informational only.** No cart, no payments, no Stripe. Prices are shown as
   information; the call to action is contact. Don't reintroduce a cart without
   re-adding server-side price validation.
+- **Assets are cache-busted.** `build_pages.py` stamps a content hash onto the CSS and
+  JS URLs. Without it, the one-day cache header meant returning visitors kept the old
+  stylesheet after a deploy and saw a half-broken page — which is exactly what happened
+  once. Don't remove the hash without also shortening the cache headers.
+- **Prices and dimensions are retained in catalog.json but not displayed.** Kept so the
+  numbers can be switched back on without re-entering them.
 - **Pre-built, not client-rendered.** Pages are generated at build time for speed and
   search ranking. The browser only reads `catalog.json` on localhost.
 - **`catalog.json` lives in `public/`** so it can be served for that live preview.
@@ -99,6 +108,9 @@ Five sweeps, each re-run after fixes, all clean:
 3. **Responsive** — 4 pages × 9 widths (320→1440). Fixed: contact page overflowed at
    320px (the un-wrappable email address forced the grid wider than the screen); the
    hamburger was 46×22 and too short to tap; "(optional)" rendered below 12px.
+   Later fixed a stale `.lb-img` rule (`flex:1; width:100%`) that stretched the image
+   element well beyond the picture inside it, so clicking the apparently-empty area
+   beside a photo zoomed instead of closing.
 4. **Cross-browser** — fallbacks verified for `inset`, `aspect-ratio`, flex `gap`,
    `:focus-visible`, `backdrop-filter`, `position:sticky`, `appearance`,
    `overflow-wrap`, and `env(safe-area-inset-*)`. JS is ES5-compatible. The site works

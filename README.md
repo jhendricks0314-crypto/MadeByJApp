@@ -20,7 +20,7 @@ public/               the deployed site
   catalog.json        single source of truth (sections + products)
   index|about|gallery|contact|contact-success .html   (generated — don't hand-edit)
   css/styles.css      all styles
-  js/site.js          nav, carousels, lightbox, local live preview
+  js/site.js          nav, photo viewer (zoom/pan), local live preview
   assets/             logo, favicon, og-image.png
   catalog/<section>/  the board photos
 ```
@@ -36,7 +36,10 @@ public/               the deployed site
 }
 ```
 
-A `price` of `0` hides the price; a blank `dimensions` hides the size line.
+The gallery displays **photos only** — no titles, prices or dimensions are rendered.
+`title` is still used for `alt` text and structured data. `price` and `dimensions`
+are retained in the file but are not displayed anywhere; they're kept so the numbers
+can be switched back on without re-entering them.
 
 ## Local preview
 
@@ -60,6 +63,13 @@ grey-cloud (DNS only) with SSL/TLS set to Full.
 
 The contact form uses Netlify Forms (`data-netlify="true"`). Add a notification email
 under Netlify → Forms so submissions reach an inbox.
+
+## Cache busting
+
+`build_pages.py` appends a content hash to the stylesheet and script URLs
+(`/css/styles.css?v=1a2b3c4d`). CSS and JS are cached for a day, so without this a
+returning visitor keeps the old stylesheet after a deploy and sees a half-styled page.
+The hash changes only when the file changes.
 
 ## SEO
 

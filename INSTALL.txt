@@ -55,18 +55,27 @@ notification email so submissions land in your inbox.
 
   STEP B — open public/catalog.json and add a line under "products":
        "tables/oak-dining-top.jpg": { "title": "Oak Dining Top", "price": 1600, "dimensions": "60\" x 30\" x 30\" tall" },
+       (only "title" affects what visitors see - see below)
 
      - The key is the path INSIDE public/catalog/ (folder/filename).
      - price is whole US dollars, no "$" and no decimals.
      - dimensions is free text - write it however you like
        (14" round, 16" x 11" x 0.75", 30 cm...).
 
-  WHAT SHOWS, AND WHAT HIDES:
-     - Leave price as 0 -> no price is shown for that piece.
-     - Leave dimensions as "" -> no size line is shown.
-     - Both are per piece, so you can show a size but no price.
-     - Every photo opens full screen when clicked, with arrows to move
-       left and right and the name, size and price along the bottom.
+  WHAT THE GALLERY SHOWS:
+     The gallery is a grid of photographs and nothing else - no names, no
+     prices, no sizes are printed on the page. Click or tap any photo and it
+     opens full screen, where you can click it again to zoom in and drag to
+     look around. Close it with the X in the corner, the Esc key, or by
+     clicking the dark area around the photo.
+
+     "title" is still worth filling in: it is never shown on screen, but it
+     is what screen readers announce and what Google reads for image search.
+
+     "price" and "dimensions" are kept in the file but are NOT displayed
+     anywhere right now. Leave them, set them, or ignore them as you like -
+     they're there so the numbers can be switched back on later without
+     retyping everything.
 
   ADD A NEW CATEGORY (e.g. "Coasters"):
      1. Make the folder  public/catalog/coasters/  and add photos.
@@ -108,6 +117,11 @@ notification email so submissions land in your inbox.
 ------------------------------------------------------------------------
   Commit and push. Netlify runs build_pages.py and regenerates every page
   from catalog.json, including sitemap.xml for Google.
+
+  The stylesheet and script are stamped with a version code that changes
+  whenever you change them, so visitors never get served a stale, half-broken
+  version of the site after a deploy. You don't have to do anything for this
+  - it happens during the build.
 
   If you edit catalog.json but DON'T rebuild, the live pages won't change
   - the site is pre-built on purpose, because it makes pages load fast and

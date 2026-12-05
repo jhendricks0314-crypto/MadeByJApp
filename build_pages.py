@@ -4,7 +4,7 @@
 Informational site: gallery + about + contact. No cart, no checkout.
 Run:  python3 build_pages.py
 """
-import os, json, html
+import os, json, html, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
@@ -24,6 +24,20 @@ TAGLINE     = "Handmade wood-burned boards, made one at a time."
 def esc(s):
     return html.escape(str(s), quote=True)
 
+def asset_url(rel_path):
+    """Append a content hash, e.g. /css/styles.css?v=1a2b3c4d.
+
+    Browsers (and Netlify's CDN) cache CSS and JS for a day. Without this, a
+    visitor who has been to the site before keeps the OLD stylesheet after a
+    deploy and sees a half-broken page. The hash changes whenever the file
+    changes, so the browser is forced to fetch the new one immediately.
+    """
+    try:
+        with open(os.path.join(OUT, rel_path.lstrip("/")), "rb") as fh:
+            return f"{rel_path}?v={hashlib.md5(fh.read()).hexdigest()[:8]}"
+    except OSError:
+        return rel_path
+
 def img_size(rel_path):
     """Real pixel size of an image in public/, for width/height attrs (prevents layout shift)."""
     try:
@@ -32,6 +46,9 @@ def img_size(rel_path):
             return im.size
     except Exception:
         return None
+
+CSS_URL = asset_url("/css/styles.css")
+JS_URL = asset_url("/js/site.js")
 
 # ---------------------------------------------------------------- STRUCTURED DATA
 ORG_LD = {
@@ -123,7 +140,7 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="{CSS_URL}">
   <noscript><style>
     /* Without JS the hamburger can't open, so show the links as a wrapped
        row instead and hide the button. Keeps the site navigable everywhere. */
@@ -157,38 +174,51 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
 
 FOOTER = f"""  </main>
   <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div>
-        <div class="footer-brand">
-          <img src="/assets/logo-small.webp" width="40" height="40" alt="">
-          <span class="brand-name">Made by J<small>Woodworking</small></span>
+    <div class="wrap">
+      <div class="footer-grid">
+
+        <div class="footer-col footer-about">
+          <div class="footer-brand">
+            <img src="/assets/logo-small.webp" width="48" height="48" alt="">
+            <span class="brand-name">Made by J<small>Woodworking</small></span>
+          </div>
+          <p class="footer-blurb">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
         </div>
-        <p class="footer-blurb">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
+
+        <nav class="footer-col" aria-label="Footer">
+          <h2>Explore</h2>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer-col">
+          <h2>Get in touch</h2>
+          <ul class="footer-links">
+            <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+            <li><a href="tel:{PHONE_TEL}">{PHONE_TEXT}</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2>Follow along</h2>
+          <div class="social-row">
+            <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
+            <a class="social" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+
       </div>
-      <div>
-        <h2>Explore</h2>
-        <a href="/">Home</a>
-        <a href="/about.html">About</a>
-        <a href="/gallery.html">Gallery</a>
-        <a href="/contact.html">Contact</a>
+      <div class="footer-bottom">
+        <span>&copy; <span data-year>2026</span> {BRAND}. All rights reserved.</span>
+        <span>Built &amp; burned by hand.</span>
       </div>
-      <div>
-        <h2>Get in touch</h2>
-        <a href="mailto:{EMAIL}">{EMAIL}</a>
-        <a href="tel:{PHONE_TEL}">{PHONE_TEXT}</a>
-      </div>
-      <div>
-        <h2>Follow along</h2>
-        <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
-        <a class="social" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
-      </div>
-    </div>
-    <div class="wrap footer-bottom">
-      <span>&copy; <span data-year>2026</span> {BRAND}. All rights reserved.</span>
-      <span>Built &amp; burned by hand.</span>
     </div>
   </footer>
-  <script src="/js/site.js" defer></script>
+  <script src="{JS_URL}" defer></script>
 </body>
 </html>"""
 
@@ -316,29 +346,21 @@ write("about.html", head_and_header(
 
 # ---------------------------------------------------------------- GALLERY
 def board_card(path, info, eager=False):
-    """One gallery card. Price and dimensions are omitted when blank."""
+    """One gallery tile: the photo and nothing else.
+
+    No title, price or dimensions are shown — the piece's name lives only in
+    the alt text and the aria-label, where screen readers and search engines
+    can use it but nothing is drawn on screen.
+    """
     img = "/catalog/" + path
     title = esc(info["title"])
-    price = info.get("price")
-    dims = (info.get("dimensions") or "").strip()
     size = img_size(img)
     dim_attrs = f' width="{size[0]}" height="{size[1]}"' if size else ""
     load_attr = ' loading="eager" fetchpriority="high"' if eager else ' loading="lazy"'
 
-    dims_html = f'<span class="dims">{esc(dims)}</span>' if dims else ""
-    price_html = f'<span class="price">${format(price, ",")}</span>' if price else ""
-    ask = (f'<a class="btn btn--sm btn--ghost" href="mailto:{EMAIL}'
-           f'?subject=Question%20about%20{esc(info["title"]).replace(" ", "%20")}">Ask about this</a>')
-    row_html = f'<div class="row">{price_html}{ask}</div>'
-
-    return f"""        <article class="board-card" data-image="{img}" data-title="{title}" data-price="{price if price else ''}" data-dimensions="{esc(dims)}">
+    return f"""        <button class="tile" type="button" data-image="{img}" data-title="{title}" aria-label="View {title} larger">
           <img class="photo" src="{img}"{dim_attrs}{load_attr} decoding="async" alt="{title} — handmade wood-burned board by Made by J Woodworking">
-          <div class="body">
-            <h3 class="title">{title}</h3>
-            {dims_html}
-            {row_html}
-          </div>
-        </article>"""
+        </button>"""
 
 sections_html, ld_items, card_n = [], [], 0
 products = CATALOG["products"]
@@ -360,17 +382,13 @@ for sec in CATALOG["sections"]:
                                     or f"{info['title']} by {BRAND}"},
         })
     sections_html.append(f"""
-    <section class="carousel-section" aria-labelledby="sec-{esc(sid)}">
-      <div class="carousel-head">
+    <section class="grid-section" aria-labelledby="sec-{esc(sid)}">
+      <div class="grid-head">
         <h2 id="sec-{esc(sid)}">{esc(stitle)}</h2>
         <span class="count">{len(items)} {'piece' if len(items) == 1 else 'pieces'}</span>
       </div>
-      <div class="carousel-wrap" data-carousel>
-        <button class="carousel-btn prev" type="button" aria-label="Scroll {esc(stitle)} left">&#8249;</button>
-        <div class="carousel" tabindex="0" role="group" aria-label="{esc(stitle)} photos">
+      <div class="photo-grid">
 {chr(10).join(cards)}
-        </div>
-        <button class="carousel-btn next" type="button" aria-label="Scroll {esc(stitle)} right">&#8250;</button>
       </div>
     </section>""")
 
@@ -379,7 +397,7 @@ gallery_body = f"""
     <div class="wrap">
       <p class="eyebrow">Off the workbench</p>
       <h1>The Gallery</h1>
-      <p class="lede">Browse by category and scroll through each row. Tap any photo to see it full screen &mdash; and if one catches your eye, the shop is a message away.</p>
+      <p class="lede">A look at what's come off the workbench. Tap any photo to open it full screen and zoom in &mdash; and if one catches your eye, the shop is a message away.</p>
     </div>
   </section>
   <section class="section">

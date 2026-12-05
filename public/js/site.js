@@ -1,13 +1,13 @@
 /* ============================================================
    Made by J Woodworking — shared site behavior
-   Informational site: nav, carousels, photo lightbox.
+   Informational site: navigation and a full-screen photo viewer.
    Loaded with `defer`, so the DOM is ready when this runs.
    ============================================================ */
 
 /* ---- Mobile nav ---- */
 (function () {
-  const t = document.querySelector(".nav-toggle");
-  const l = document.querySelector(".nav-links");
+  var t = document.querySelector(".nav-toggle");
+  var l = document.querySelector(".nav-links");
   if (!t || !l) return;
   function setOpen(open) {
     l.classList.toggle("open", open);
@@ -17,7 +17,6 @@
     e.stopPropagation();
     setOpen(!l.classList.contains("open"));
   });
-  // Close after tapping a link, on Escape, or when tapping outside.
   l.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
   document.addEventListener("click", function (e) {
@@ -36,48 +35,12 @@ document.querySelectorAll("[data-year]").forEach(function (el) {
   el.textContent = String(new Date().getFullYear());
 });
 
-/* ---- Helpers ---- */
-var SHOP_EMAIL = "madebyj.woodworking@gmail.com";
+/* ---- Helper ---- */
 function escapeHTML(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function money(n) { return "$" + Number(n).toLocaleString("en-US"); }
-function askHref(title) {
-  return "mailto:" + SHOP_EMAIL + "?subject=" + encodeURIComponent("Question about " + title);
-}
-
-/* ============================================================
-   Carousels — arrow buttons scroll the row
-   ============================================================ */
-function initCarousels() {
-  document.querySelectorAll("[data-carousel]").forEach(function (wrap) {
-    if (wrap.dataset.carInit) return;            // don't double-wire
-    var track = wrap.querySelector(".carousel");
-    var prev = wrap.querySelector(".carousel-btn.prev");
-    var next = wrap.querySelector(".carousel-btn.next");
-    if (!track) return;
-    wrap.dataset.carInit = "1";
-    var step = function () { return Math.max(track.clientWidth * 0.8, 260); };
-    function update() {
-      if (!prev || !next) return;
-      var maxScroll = track.scrollWidth - track.clientWidth;
-      prev.disabled = track.scrollLeft <= 4;
-      next.disabled = track.scrollLeft >= maxScroll - 4;
-    }
-    if (prev) prev.addEventListener("click", function () { track.scrollBy({ left: -step(), behavior: "smooth" }); });
-    if (next) next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: "smooth" }); });
-    track.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    // Images can change scrollWidth as they load.
-    track.querySelectorAll("img").forEach(function (im) {
-      if (!im.complete) im.addEventListener("load", update, { once: true });
-    });
-    update();
-  });
-}
-initCarousels();
 
 /* ============================================================
    Local live preview: on localhost, read catalog.json in the
@@ -94,57 +57,49 @@ function isLocalPreview() {
 }
 function liveRefreshGallery() {
   var host = document.getElementById("gallerySections");
-  if (!host || !isLocalPreview()) return Promise.resolve();
-  return fetch("/catalog.json", { cache: "no-store" })
+  if (!host || !isLocalPreview()) return;
+  fetch("/catalog.json", { cache: "no-store" })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (cat) {
       if (!cat || !cat.sections || !cat.products) return;
-
-      var card = function (key, info) {
-        var img = "/catalog/" + key;
-        var t = escapeHTML(info.title);
-        var dims = (info.dimensions || "").trim();
-        var dimsHtml = dims ? '<span class="dims">' + escapeHTML(dims) + "</span>" : "";
-        var priceHtml = info.price ? '<span class="price">' + money(info.price) + "</span>" : "";
-        var ask = '<a class="btn btn--sm btn--ghost" href="' + escapeHTML(askHref(info.title)) + '">Ask about this</a>';
-        return '<article class="board-card" data-image="' + img + '" data-title="' + t +
-          '" data-price="' + (info.price || "") + '" data-dimensions="' + escapeHTML(dims) + '">' +
-          '<img class="photo" src="' + img + '" loading="lazy" decoding="async" alt="' + t +
-          ' — handmade wood-burned board by Made by J Woodworking">' +
-          '<div class="body"><h3 class="title">' + t + "</h3>" + dimsHtml +
-          '<div class="row">' + priceHtml + ask + "</div></div></article>";
-      };
-
       var html = "";
       cat.sections.forEach(function (sec) {
-        var items = Object.keys(cat.products).filter(function (k) { return k.indexOf(sec.id + "/") === 0; });
-        if (!items.length) return;
-        var cards = items.map(function (k) { return card(k, cat.products[k]); }).join("");
-        var noun = items.length === 1 ? "piece" : "pieces";
-        html += '<section class="carousel-section" aria-labelledby="sec-' + escapeHTML(sec.id) + '">' +
-          '<div class="carousel-head"><h2 id="sec-' + escapeHTML(sec.id) + '">' + escapeHTML(sec.title) +
-          '</h2><span class="count">' + items.length + " " + noun + "</span></div>" +
-          '<div class="carousel-wrap" data-carousel>' +
-          '<button class="carousel-btn prev" type="button" aria-label="Scroll left">&#8249;</button>' +
-          '<div class="carousel" tabindex="0" role="group" aria-label="' + escapeHTML(sec.title) + ' photos">' + cards + "</div>" +
-          '<button class="carousel-btn next" type="button" aria-label="Scroll right">&#8250;</button>' +
-          "</div></section>";
+        var keys = Object.keys(cat.products).filter(function (k) {
+          return k.indexOf(sec.id + "/") === 0;
+        });
+        if (!keys.length) return;
+        var tiles = keys.map(function (k) {
+          var img = "/catalog/" + k;
+          var t = escapeHTML(cat.products[k].title || "");
+          return '<button class="tile" type="button" data-image="' + img + '" data-title="' + t +
+            '" aria-label="View ' + t + ' larger">' +
+            '<img class="photo" src="' + img + '" loading="lazy" decoding="async" alt="' + t +
+            ' — handmade wood-burned board by Made by J Woodworking"></button>';
+        }).join("");
+        var noun = keys.length === 1 ? "piece" : "pieces";
+        html += '<section class="grid-section" aria-labelledby="sec-' + escapeHTML(sec.id) + '">' +
+          '<div class="grid-head"><h2 id="sec-' + escapeHTML(sec.id) + '">' + escapeHTML(sec.title) +
+          '</h2><span class="count">' + keys.length + " " + noun + "</span></div>" +
+          '<div class="photo-grid">' + tiles + "</div></section>";
       });
       host.innerHTML = html;
-      initCarousels();
     })
-    .catch(function () { /* file:// or not served — keep the static cards */ });
+    .catch(function () { /* file:// or not served — keep the static tiles */ });
 }
 liveRefreshGallery();
 
 /* ============================================================
-   Lightbox — click a board photo to view it full screen, move
-   left/right through the pieces, with the name, size and price
-   in a caption at the bottom. Blank fields stay hidden.
+   Photo viewer — click a photo to open it full screen.
+   Picture only: no names, no prices. Click (or tap) the photo to
+   zoom in and drag to look around; close with the X button, the
+   Escape key, or by clicking the dark area around the photo.
    ============================================================ */
 (function () {
-  var lb, lbImg, lbTitle, lbDims, lbPrice, lbAsk, lbPrev, lbNext, lbClose;
+  var ZOOM = 2.5;
+  var lb, lbImg, lbPrev, lbNext, lbClose, lbCount;
   var items = [], idx = 0, lastFocus = null;
+  var zoom = 1, tx = 0, ty = 0;
+  var dragging = false, moved = false, startX = 0, startY = 0, baseTx = 0, baseTy = 0;
 
   function build() {
     if (lb) return;
@@ -156,41 +111,62 @@ liveRefreshGallery();
     lb.setAttribute("aria-label", "Photo viewer");
     lb.hidden = true;
     lb.innerHTML =
-      '<button class="lb-close" type="button" aria-label="Close viewer">&times;</button>' +
-      '<button class="lb-nav lb-prev" type="button" aria-label="Previous piece">&#8249;</button>' +
-      '<button class="lb-nav lb-next" type="button" aria-label="Next piece">&#8250;</button>' +
-      '<figure class="lb-figure">' +
-      '<img class="lb-img" alt="">' +
-      '<figcaption class="lb-caption">' +
-      '<h2 class="lb-title"></h2>' +
-      '<p class="lb-dims"></p>' +
-      '<div class="lb-meta"><span class="lb-price"></span>' +
-      '<a class="lb-ask btn btn--sm" href="#">Ask about this</a></div>' +
-      "</figcaption></figure>";
+      '<button class="lb-close" type="button" aria-label="Close photo viewer" title="Close (Esc)">&times;</button>' +
+      '<button class="lb-nav lb-prev" type="button" aria-label="Previous photo">&#8249;</button>' +
+      '<button class="lb-nav lb-next" type="button" aria-label="Next photo">&#8250;</button>' +
+      '<p class="lb-hint">Click the photo to zoom in &middot; Esc to close</p>' +
+      '<figure class="lb-figure"><img class="lb-img" alt=""></figure>' +
+      '<p class="lb-count" aria-live="polite"></p>';
     document.body.appendChild(lb);
     lbImg = lb.querySelector(".lb-img");
-    lbTitle = lb.querySelector(".lb-title");
-    lbDims = lb.querySelector(".lb-dims");
-    lbPrice = lb.querySelector(".lb-price");
-    lbAsk = lb.querySelector(".lb-ask");
     lbPrev = lb.querySelector(".lb-prev");
     lbNext = lb.querySelector(".lb-next");
     lbClose = lb.querySelector(".lb-close");
+    lbCount = lb.querySelector(".lb-count");
 
-    lbClose.addEventListener("click", close);
+    lbClose.addEventListener("click", function (e) { e.stopPropagation(); close(); });
     lbPrev.addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1); });
     lbNext.addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1); });
+
+    // Clicking the dark area around the photo closes the viewer.
     lb.addEventListener("click", function (e) {
-      if (e.target === lb || e.target === lbImg || e.target.classList.contains("lb-figure")) close();
+      if (e.target === lb || e.target.classList.contains("lb-figure")) close();
     });
 
-    // Swipe on touch devices
+    /* ---- zoom + pan ---- */
+    lbImg.addEventListener("click", function (e) {
+      e.stopPropagation();                 // don't let it reach the backdrop
+      if (moved) { moved = false; return; } // that was a drag, not a click
+      if (zoom === 1) zoomInAt(e.clientX, e.clientY); else resetZoom();
+    });
+    lbImg.addEventListener("pointerdown", function (e) {
+      if (zoom === 1) return;
+      dragging = true; moved = false;
+      startX = e.clientX; startY = e.clientY; baseTx = tx; baseTy = ty;
+      lb.classList.add("panning");
+      if (lbImg.setPointerCapture) { try { lbImg.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    lbImg.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      tx = baseTx + dx; ty = baseTy + dy;
+      clampPan(); applyTransform();
+    });
+    function endDrag() { dragging = false; lb.classList.remove("panning"); }
+    lbImg.addEventListener("pointerup", endDrag);
+    lbImg.addEventListener("pointercancel", endDrag);
+    // Don't let the browser drag the image as a file
+    lbImg.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+    /* ---- swipe between photos (only when not zoomed in) ---- */
     var sx = null, sy = null;
     lb.addEventListener("touchstart", function (e) {
+      if (zoom !== 1) { sx = null; return; }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     }, { passive: true });
     lb.addEventListener("touchend", function (e) {
-      if (sx === null) return;
+      if (sx === null || zoom !== 1) return;
       var dx = e.changedTouches[0].clientX - sx;
       var dy = e.changedTouches[0].clientY - sy;
       sx = sy = null;
@@ -198,14 +174,38 @@ liveRefreshGallery();
     }, { passive: true });
   }
 
+  function applyTransform() {
+    lbImg.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + zoom + ")";
+  }
+  function clampPan() {
+    // keep the picture from being dragged off the screen
+    var w = lbImg.offsetWidth * zoom, h = lbImg.offsetHeight * zoom;
+    var maxX = Math.max(0, (w - window.innerWidth) / 2 + 20);
+    var maxY = Math.max(0, (h - window.innerHeight) / 2 + 20);
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+  function zoomInAt(clientX, clientY) {
+    var r = lbImg.getBoundingClientRect();
+    var dx = clientX - (r.left + r.width / 2);
+    var dy = clientY - (r.top + r.height / 2);
+    zoom = ZOOM;
+    tx = -dx * ZOOM; ty = -dy * ZOOM;      // bring the clicked spot to the middle
+    clampPan(); applyTransform();
+    lb.classList.add("zoomed");
+  }
+  function resetZoom() {
+    zoom = 1; tx = 0; ty = 0;
+    lb.classList.remove("zoomed", "panning");
+    applyTransform();
+  }
+
   function gather() {
-    items = Array.prototype.slice.call(document.querySelectorAll(".board-card")).map(function (c) {
+    items = Array.prototype.slice.call(document.querySelectorAll(".tile")).map(function (c) {
       var photo = c.querySelector(".photo");
       return {
         image: c.dataset.image || (photo ? photo.getAttribute("src") : ""),
         title: c.dataset.title || "",
-        price: c.dataset.price ? Number(c.dataset.price) : 0,
-        dims: c.dataset.dimensions || "",
         el: c
       };
     });
@@ -214,25 +214,21 @@ liveRefreshGallery();
   function show(i) {
     if (!items.length) return;
     idx = (i + items.length) % items.length;      // wrap around
+    resetZoom();
     var it = items[idx];
     lbImg.src = it.image;
     lbImg.alt = it.title + " — handmade wood-burned board by Made by J Woodworking";
-    lbTitle.textContent = it.title;
-    if (it.dims) { lbDims.textContent = it.dims; lbDims.hidden = false; }
-    else { lbDims.textContent = ""; lbDims.hidden = true; }
-    if (it.price) { lbPrice.textContent = money(it.price); lbPrice.hidden = false; }
-    else { lbPrice.textContent = ""; lbPrice.hidden = true; }
-    lbAsk.href = askHref(it.title);
+    lbCount.textContent = (idx + 1) + " / " + items.length;
     var multi = items.length > 1;
     lbPrev.hidden = !multi;
     lbNext.hidden = !multi;
   }
 
-  function openAt(card) {
+  function openAt(tile) {
     build();
     gather();
     var i = -1;
-    for (var n = 0; n < items.length; n++) { if (items[n].el === card) { i = n; break; } }
+    for (var n = 0; n < items.length; n++) { if (items[n].el === tile) { i = n; break; } }
     show(i < 0 ? 0 : i);
     lastFocus = document.activeElement;
     lb.hidden = false;
@@ -243,20 +239,19 @@ liveRefreshGallery();
 
   function close() {
     if (!lb || lb.hidden) return;
+    resetZoom();
     lb.classList.remove("open");
     lb.hidden = true;
     document.documentElement.classList.remove("lb-locked");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  // Delegated, so it covers the pre-built gallery and the live-refreshed one.
+  // Delegated, so it covers the pre-built grid and the live-refreshed one.
   document.addEventListener("click", function (e) {
-    var photo = e.target.closest ? e.target.closest(".photo") : null;
-    if (!photo) return;
-    var card = photo.closest(".board-card");
-    if (!card) return;
+    var tile = e.target.closest ? e.target.closest(".tile") : null;
+    if (!tile) return;
     e.preventDefault();
-    openAt(card);
+    openAt(tile);
   });
 
   document.addEventListener("keydown", function (e) {
@@ -265,9 +260,8 @@ liveRefreshGallery();
     else if (e.key === "ArrowLeft") show(idx - 1);
     else if (e.key === "ArrowRight") show(idx + 1);
     else if (e.key === "Tab") {
-      // keep focus inside the viewer
       var f = Array.prototype.slice.call(
-        lb.querySelectorAll("button:not([hidden]), a[href]:not([hidden])")
+        lb.querySelectorAll("button:not([hidden])")
       ).filter(function (el) { return el.offsetParent !== null; });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
@@ -275,4 +269,6 @@ liveRefreshGallery();
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+
+  window.addEventListener("resize", function () { if (lb && !lb.hidden && zoom !== 1) resetZoom(); });
 })();
