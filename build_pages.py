@@ -300,7 +300,19 @@ about_body = f"""
   </section>
   <section class="section">
     <div class="wrap about-grid">
-      <div class="about-portrait" aria-hidden="true">at the workbench</div>
+      <figure class="about-photo">
+        <picture>
+          <source type="image/webp"
+                  srcset="/assets/about-booth-800.webp 800w, /assets/about-booth-1400.webp 1400w"
+                  sizes="(max-width:800px) 92vw, 46vw">
+          <img src="/assets/about-booth-1400.jpg"
+               srcset="/assets/about-booth-800.jpg 800w, /assets/about-booth-1400.jpg 1400w"
+               sizes="(max-width:800px) 92vw, 46vw"
+               width="1400" height="1050" decoding="async"
+               alt="The Made by J Woodworking stand at an outdoor market, with handmade cutting boards, butcher blocks and end-grain boards laid out on draped tables under a stars-and-stripes canopy.">
+        </picture>
+        <figcaption>Out at the market</figcaption>
+      </figure>
       <div class="prose">
         <h2>Where it starts</h2>
         <p>Made by J started the way most good things do &mdash; with a single board, a borrowed wood-burner, and the stubborn idea that something handmade beats something mass-produced every time.</p>
@@ -341,7 +353,11 @@ write("about.html", head_and_header(
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("About", "about.html")]),
                 {"@context": "https://schema.org", "@type": "AboutPage",
                  "name": "About Made by J Woodworking", "url": SITE + "/about.html",
-                 "publisher": {"@id": SITE + "/#organization"}}]
+                 "publisher": {"@id": SITE + "/#organization"},
+                 "primaryImageOfPage": {
+                     "@type": "ImageObject",
+                     "contentUrl": SITE + "/assets/about-booth-1400.jpg",
+                     "caption": "The Made by J Woodworking stand at an outdoor market"}}]
 ), about_body)
 
 # ---------------------------------------------------------------- GALLERY

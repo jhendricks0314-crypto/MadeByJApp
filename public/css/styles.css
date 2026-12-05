@@ -114,9 +114,14 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;color:var(-
 
 
 /* about */
-.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center;}
+.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;}
 @media (max-width:800px){.about-grid{grid-template-columns:1fr;}}
-.about-portrait{aspect-ratio:4/5;border-radius:var(--radius);background:radial-gradient(70% 70% at 40% 30%,var(--pine),var(--grain));box-shadow:0 12px 30px var(--shadow);display:flex;align-items:flex-end;justify-content:center;color:rgba(247,241,230,.7);font-family:var(--hand);font-size:1.4rem;padding-bottom:18px;}
+.about-photo{margin:0;}
+.about-photo picture{display:block;}
+.about-photo img{width:100%;height:auto;display:block;border-radius:var(--radius);
+  border:1px solid var(--cream-d);box-shadow:0 12px 30px var(--shadow);background:var(--cream-d);}
+.about-photo figcaption{font-family:var(--hand);color:var(--ember-d);font-size:1.3rem;
+  text-align:center;margin-top:12px;}
 .prose p{margin:0 0 1.1em;}
 .prose h2{margin:0 0 .4em;}
 
@@ -144,7 +149,6 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;color:var(-
 @supports not (aspect-ratio: 1 / 1) {
   .tile .photo{height:200px;}
   .card img,.card .ph{height:260px;}
-  .about-portrait{min-height:380px;}
 }
 
 /* ============================================================

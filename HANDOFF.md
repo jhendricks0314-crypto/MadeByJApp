@@ -61,6 +61,9 @@ public/               the deployed site
   resets on navigate and on close.
 - **Contact** — Netlify form plus email, phone, Facebook and Instagram. The same
   details appear in the footer of every page.
+- **About** — carries a real photo of the market stand (`assets/about-booth-*.{webp,jpg}`,
+  served via `<picture>` with a srcset at 800w/1400w and a JPEG fallback for old Safari).
+  It replaced a gradient placeholder.
 - **Local live preview** — on `localhost` the gallery reads `catalog.json` in the
   browser, so edits show on refresh with no rebuild. Production stays fully static.
 - **SEO** — per-page titles/descriptions/canonicals, Open Graph + Twitter cards, a
@@ -124,8 +127,8 @@ Five sweeps, each re-run after fixes, all clean:
 ## Outstanding
 
 1. **Replace the placeholder photos** in `public/catalog/<section>/` with real ones and
-   set real titles, prices and dimensions. The procedurally generated wood textures are
-   stand-ins.
+   set real titles. The procedurally generated wood textures are stand-ins. (The About
+   page photo is already real.)
 2. **Add a Netlify Forms notification email** so contact submissions reach an inbox.
 3. **Submit `sitemap.xml` to Google Search Console**, and set up a Google Business
    Profile — for a local shop that is usually the biggest search win.
