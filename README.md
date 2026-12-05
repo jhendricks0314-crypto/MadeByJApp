@@ -66,4 +66,19 @@ JavaScript off, the form posts normally and Netlify redirects to `/contact-succe
 Generated per page: title, meta description, canonical URL, Open Graph + Twitter card
 tags, and JSON-LD structured data (Organization, breadcrumbs, and an ItemList of the
 gallery). `sitemap.xml` and `robots.txt` are regenerated on every build, so they never
-drift from the real pages. The thank-you page is `noindex`.
+drift from the real pages. The thank-you page is `noindex` (and deliberately *not*
+blocked in robots.txt, or crawlers could never see the noindex).
+
+- **Location** — `LOCALITY` / `REGION` / `AREA_SERVED` in the SITE CONSTANTS block put
+  "Farmington, AR" into titles, descriptions, the footer, the contact page and the
+  Organization address/areaServed. Set `LOCALITY = ""` to go location-neutral.
+- **Sitemap** — includes every gallery photo as an image-sitemap entry, and a
+  `<lastmod>` taken from git history (not build time, which Google learns to ignore).
+- **Photo sizes** — width/height come from the file header with the standard library,
+  because Netlify's build has no Pillow; without them the gallery shifts as it loads.
+- **Photo names** — camera names, Facebook downloads (`5741..._n.jpg`) and random IDs
+  (`5B0bP9m3.jpg`) get a generic alt text, using the sub-folder as the category
+  (`benches/` → "Handmade bench"). A descriptive file name always beats that.
+- **Search Console / Bing** — verify by DNS TXT record in Cloudflare (preferred). If you
+  use the HTML-tag method instead, paste the code into `GOOGLE_SITE_VERIFICATION` /
+  `BING_SITE_VERIFICATION` and rebuild.

@@ -5,7 +5,8 @@ The gallery is built from whatever images sit in public/catalog/ — there is no
 list to maintain. Informational site: gallery + about + contact. No cart.
 Run:  python3 build_pages.py
 """
-import os, json, html, hashlib, re
+import os, json, html, hashlib, re, struct, subprocess
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
@@ -20,6 +21,23 @@ FACEBOOK    = "https://www.facebook.com/share/1FU1TnjQFk/"
 INSTAGRAM   = "https://www.instagram.com/madebyj1923/"
 OG_IMAGE    = SITE + "/assets/og-image.png"
 TAGLINE     = "Handmade wood-burned boards, made one at a time."
+
+# Local SEO. Where the shop is, shown in page titles, descriptions, the contact
+# page and the structured data, so Google can tie the site to an area
+# ("cutting boards Farmington AR", "custom cutting board near me").
+# Set LOCALITY = "" to make the whole site location-neutral again.
+LOCALITY     = "Farmington"
+REGION       = "AR"
+REGION_NAME  = "Arkansas"
+AREA_SERVED  = "Northwest Arkansas"
+PLACE        = f"{LOCALITY}, {REGION}" if LOCALITY else ""
+IN_PLACE     = f" in {PLACE}" if PLACE else ""
+
+# Search-engine ownership checks. Leave blank when verifying by DNS (the better
+# option with Cloudflare). If you pick the "HTML tag" method in Google Search
+# Console or Bing Webmaster Tools, paste ONLY the content="..." value here.
+GOOGLE_SITE_VERIFICATION = ""
+BING_SITE_VERIFICATION   = ""
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -38,12 +56,94 @@ def asset_url(rel_path):
     except OSError:
         return rel_path
 
+_SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+
+def _exif_rotated(app1):
+    """True if a JPEG's EXIF orientation turns the picture 90 degrees (values 5-8)."""
+    if app1[:6] != b"Exif\x00\x00":
+        return False
+    tiff = app1[6:]
+    endian = {b"II": "<", b"MM": ">"}.get(tiff[:2])
+    if not endian or len(tiff) < 8:
+        return False
+    ifd = struct.unpack(endian + "I", tiff[4:8])[0]
+    if ifd + 2 > len(tiff):
+        return False
+    for i in range(struct.unpack(endian + "H", tiff[ifd:ifd + 2])[0]):
+        entry = tiff[ifd + 2 + i * 12: ifd + 14 + i * 12]
+        if len(entry) < 12:
+            break
+        if struct.unpack(endian + "H", entry[:2])[0] == 0x0112:
+            return struct.unpack(endian + "H", entry[8:10])[0] in (5, 6, 7, 8)
+    return False
+
+def _header_size(path):
+    """Width/height read straight from the file header: JPEG, PNG, GIF, WebP.
+
+    Standard library only, because Netlify's build image has no Pillow. Without
+    these numbers every gallery <img> ships with no width/height, the page jumps
+    as photos load, and that layout shift counts against the site in Google's
+    Core Web Vitals.
+    """
+    with open(path, "rb") as f:
+        head = f.read(30)
+        if head[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", head[16:24])
+        if head[:6] in (b"GIF87a", b"GIF89a"):
+            return struct.unpack("<HH", head[6:10])
+        if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+            kind = head[12:16]
+            if kind == b"VP8 ":
+                w, h = struct.unpack("<HH", head[26:30])
+                return (w & 0x3FFF, h & 0x3FFF)
+            if kind == b"VP8L":
+                bits = int.from_bytes(head[21:25], "little")
+                return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+            if kind == b"VP8X":
+                return (int.from_bytes(head[24:27], "little") + 1,
+                        int.from_bytes(head[27:30], "little") + 1)
+            return None
+        if head[:2] != b"\xff\xd8":
+            return None
+        rotated = False
+        f.seek(2)
+        while True:
+            b = f.read(1)
+            while b and b != b"\xff":
+                b = f.read(1)
+            while b == b"\xff":
+                b = f.read(1)
+            if not b:
+                return None
+            marker = b[0]
+            if marker == 0x01 or 0xD0 <= marker <= 0xD9:
+                continue                      # markers with no length field
+            raw = f.read(2)
+            if len(raw) < 2:
+                return None
+            seg_len = struct.unpack(">H", raw)[0]
+            if marker in _SOF_MARKERS:
+                h, w = struct.unpack(">xHH", f.read(5))
+                return (h, w) if rotated else (w, h)
+            if marker == 0xE1:
+                rotated = rotated or _exif_rotated(f.read(seg_len - 2))
+            else:
+                f.seek(seg_len - 2, 1)
+
 def img_size(rel_path):
-    """Real pixel size of an image in public/, for width/height attrs (prevents layout shift)."""
+    """Displayed pixel size of an image in public/, for width/height attrs (prevents layout shift)."""
+    path = os.path.join(OUT, rel_path.lstrip("/"))
     try:
-        from PIL import Image
-        with Image.open(os.path.join(OUT, rel_path.lstrip("/"))) as im:
-            return im.size
+        size = _header_size(path)
+        if size and size[0] > 0 and size[1] > 0:
+            return size
+    except Exception:
+        pass
+    try:                                       # other formats (AVIF), if Pillow happens to be there
+        from PIL import Image, ImageOps
+        with Image.open(path) as im:
+            return ImageOps.exif_transpose(im).size
     except Exception:
         return None
 
@@ -73,6 +173,14 @@ ORG_LD = {
         "availableLanguage": "English",
     },
 }
+if LOCALITY:
+    # City and state only: a home workshop has no public street address.
+    ORG_LD["address"] = {"@type": "PostalAddress", "addressLocality": LOCALITY,
+                         "addressRegion": REGION, "addressCountry": "US"}
+    ORG_LD["areaServed"] = [{"@type": "City", "name": f"{LOCALITY}, {REGION_NAME}"},
+                            {"@type": "Place", "name": AREA_SERVED}]
+    ORG_LD["description"] = ("Handmade, wood-burned cutting boards, butcher blocks, and tables, "
+                             f"made one at a time by Made by J Woodworking in {LOCALITY}, {REGION_NAME}.")
 
 def breadcrumbs(items):
     """items = [(name, url_path), ...] — url_path '' means the home page."""
@@ -107,6 +215,12 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
 
     ld_blocks = "\n  ".join(ld(o) for o in (structured or []))
 
+    verify_meta = ""
+    if GOOGLE_SITE_VERIFICATION:
+        verify_meta += f'\n  <meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}">'
+    if BING_SITE_VERIFICATION:
+        verify_meta += f'\n  <meta name="msvalidate.01" content="{esc(BING_SITE_VERIFICATION)}">'
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,7 +231,7 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
   <link rel="canonical" href="{esc(canonical)}">
   <meta name="robots" content="{robots}">
   <meta name="theme-color" content="#2B1D12">
-  <meta name="author" content="{esc(BRAND)}">
+  <meta name="author" content="{esc(BRAND)}">{verify_meta}
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{esc(BRAND)}">
@@ -182,7 +296,7 @@ FOOTER = f"""  </main>
             <img src="/assets/logo-small.webp" width="48" height="48" alt="">
             <span class="brand-name">Made by J<small>Woodworking</small></span>
           </div>
-          <p class="footer-blurb">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
+          <p class="footer-blurb">Handmade wood-burned boards from {"a workshop in " + LOCALITY + ", " + REGION_NAME if LOCALITY else "the workshop"}. One board, one story, burned to last.</p>
         </div>
 
         <nav class="footer-col" aria-label="Footer">
@@ -226,7 +340,7 @@ def flame():
     return '<div data-flame aria-hidden="true" style="margin:10px 0;"></div>'
 
 def write(name, html_head, body):
-    with open(os.path.join(OUT, name), "w") as f:
+    with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
         f.write(html_head + body + FOOTER)
     print("wrote", name)
 
@@ -276,9 +390,12 @@ home_body = f"""
 """
 write("index.html", head_and_header(
     "home",
-    "Made by J Woodworking | Handmade Wood-Burned Boards",
-    "Handmade, wood-burned cutting boards, butcher blocks, and tables from the workshop of Made by J. "
-    "Browse the gallery or ask about a custom commission.",
+    (f"Custom Cutting Boards{IN_PLACE} | {BRAND}" if PLACE
+     else f"{BRAND} | Handmade Wood-Burned Boards"),
+    (f"Handmade, wood-burned cutting boards, butcher blocks and custom pieces from {BRAND}"
+     f"{IN_PLACE}. See the gallery or ask about a commission." if PLACE else
+     "Handmade, wood-burned cutting boards, butcher blocks, and tables from the workshop of Made by J. "
+     "Browse the gallery or ask about a custom commission."),
     "", structured=[ORG_LD, {
         "@context": "https://schema.org", "@type": "WebSite",
         "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND,
@@ -346,9 +463,9 @@ about_body = f"""
 """
 write("about.html", head_and_header(
     "about",
-    "About the Shop | Made by J Woodworking",
-    "The story behind Made by J Woodworking: handmade boards and custom commissions, from "
-    "choosing wood for its grain and contrast to the final coat of oil.",
+    f"About the Shop | {BRAND}{IN_PLACE}",
+    f"The story behind {BRAND}" + (f" in {LOCALITY}, {REGION_NAME}" if LOCALITY else "")
+    + ": handmade boards and custom commissions, from choosing the wood to the final coat of oil.",
     "about.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("About", "about.html")]),
                 {"@context": "https://schema.org", "@type": "AboutPage",
@@ -383,30 +500,73 @@ def scan_photos():
     found.sort(key=natural_key)
     return found
 
-# Camera file names ("IMG_4821", "DSC00012", "PXL_20261204_193355") say nothing
-# useful, so they get a generic description rather than a garbled one.
+# File names that say nothing useful get a generic description rather than a
+# garbled one, because the name becomes the photo's alt text and image-search
+# name. That covers camera names ("IMG_4821", "DSC00012", "PXL_20261204_193355"),
+# Facebook/Instagram downloads ("574123496_1220964051991_99950419_n"), and short
+# random IDs from download tools ("5B0bP9m3", "aynEQzeA", "87S-dMxK").
 CAMERA_NAME = re.compile(
     r"^(img|dsc|dscn|dcim|pxl|photo|image|gopr|mvimg|screenshot)[\W_]*[\d_\-]+$|^[\d\W_]+$",
     re.I)
+SOCIAL_NAME = re.compile(r"^\d{5,}(?:_\d{5,})+(?:_[a-z])?$", re.I)
+CAMEL_PIECE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
+
+def is_noise_name(base):
+    if CAMERA_NAME.match(base) or SOCIAL_NAME.match(base):
+        return True
+    if not re.fullmatch(r"[A-Za-z0-9_-]{6,12}", base):
+        return False                     # long or spaced names are written by people
+    for tok in filter(None, re.split(r"[-_]+", base)):
+        if re.search(r"\d", tok) and re.search(r"[A-Za-z]", tok):
+            return True                  # "5B0bP9m3": letters and digits jumbled together
+        pieces = CAMEL_PIECE.findall(tok)
+        if len(pieces) > 1 and any(len(p) < 3 for p in pieces):
+            return True                  # "aynEQzeA": random case, not CamelCase words
+    return False
 
 def title_from_filename(rel_path):
-    """A readable name from the file name, or None if the name is just camera noise."""
+    """A readable name from the file name, or None if the name is just noise."""
     base = os.path.splitext(os.path.basename(rel_path))[0]
-    if CAMERA_NAME.match(base):
+    if is_noise_name(base):
         return None
     # a leading "01-" / "02_" is an ordering prefix, not part of the name
     base = re.sub(r"^\d+\s*[-_. ]\s*", "", base)
+    base = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", base)       # "OakTray" -> "Oak Tray"
     words = re.sub(r"\s+", " ", re.sub(r"[-_]+", " ", base)).strip()
     return words.title() if words else None
 
+def category_from_path(rel_path):
+    """'benches/x.jpg' -> 'bench', 'decorative-pieces/x.jpg' -> 'decorative piece'."""
+    folder = os.path.dirname(rel_path).split("/")[-1] if "/" in rel_path else ""
+    words = re.sub(r"[-_]+", " ", folder).strip().lower()
+    if not words or is_noise_name(folder):
+        return None
+    if words.endswith(("ches", "shes", "sses", "xes")):
+        return words[:-2]
+    if words.endswith("s") and not words.endswith("ss"):
+        return words[:-1]
+    return words
+
+def photo_text(rel_path):
+    """(name, alt text) for a gallery photo."""
+    name = title_from_filename(rel_path)
+    if name:
+        return name, f"{name} — handmade wood-burned board by {BRAND}"
+    cat = category_from_path(rel_path)
+    if cat:
+        return None, f"Handmade {cat} by {BRAND}"
+    return None, f"Handmade wood-burned board by {BRAND}"
+
+def catalog_url(rel_path):
+    """URL-safe path for a catalog photo (spaces, '&', '#' in file names)."""
+    return "/catalog/" + quote(rel_path)
+
 def board_card(rel_path, eager=False):
     """One gallery tile: the photo and nothing else."""
-    img = "/catalog/" + rel_path
-    name = title_from_filename(rel_path)
-    desc = (f"{name} — handmade wood-burned board by {BRAND}" if name
-            else f"Handmade wood-burned board by {BRAND}")
+    img = catalog_url(rel_path)
+    name, desc = photo_text(rel_path)
     label = f"View {name} larger" if name else "View this photo larger"
-    size = img_size(img)
+    size = img_size("/catalog/" + rel_path)
     dim_attrs = f' width="{size[0]}" height="{size[1]}"' if size else ""
     load_attr = ' loading="eager" fetchpriority="high"' if eager else ' loading="lazy"'
     return f"""        <button class="tile" type="button" data-image="{esc(img)}" aria-label="{esc(label)}">
@@ -425,14 +585,16 @@ EMPTY_GALLERY = """
 photos = scan_photos()
 ld_items = []
 for i, rel in enumerate(photos):
-    nm = title_from_filename(rel)
+    nm, alt = photo_text(rel)
     ld_items.append({
         "@type": "ListItem", "position": i + 1,
         "item": {"@type": "ImageObject",
-                 "name": nm or f"Handmade board by {BRAND}",
-                 "contentUrl": SITE + "/catalog/" + rel,
-                 "description": (f"{nm} by {BRAND}" if nm
-                                 else f"Handmade wood-burned board by {BRAND}")},
+                 "name": nm or alt,
+                 "contentUrl": SITE + catalog_url(rel),
+                 "description": (f"{nm} by {BRAND}" if nm else alt),
+                 "creator": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
+                 "creditText": BRAND,
+                 "copyrightNotice": f"© {BRAND}"},
     })
 
 grid_html = ""
@@ -461,9 +623,9 @@ gallery_body = f"""
 """
 write("gallery.html", head_and_header(
     "gallery",
-    "Gallery of Handmade Boards | Made by J Woodworking",
-    "Photo gallery of handmade wood-burned cutting boards, butcher blocks, and live-edge tables "
-    "from Made by J Woodworking. Sizes listed; commissions welcome.",
+    f"Gallery of Handmade Cutting Boards | {BRAND}",
+    f"Photos of handmade wood-burned cutting boards, butcher blocks and custom pieces from {BRAND}"
+    f"{IN_PLACE}. Commissions welcome.",
     "gallery.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("Gallery", "gallery.html")]),
                 {"@context": "https://schema.org", "@type": "CollectionPage",
@@ -475,6 +637,11 @@ write("gallery.html", head_and_header(
 ), gallery_body)
 
 # ---------------------------------------------------------------- CONTACT
+LOCATION_DETAIL = (
+    '<div class="contact-detail"><div class="icn" aria-hidden="true">&#128205;</div><div>'
+    f'<strong>Location</strong><br>{esc(LOCALITY)}, {esc(REGION_NAME)} &mdash; serving {esc(AREA_SERVED)}'
+    '</div></div>\n        ') if LOCALITY else ""
+
 contact_body = f"""
   <section class="page-hero">
     <div class="wrap">
@@ -519,7 +686,7 @@ contact_body = f"""
         <div class="contact-detail"><div class="icn" aria-hidden="true">&#128241;</div><div><strong>Social</strong><br>
           <a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a> &middot;
           <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a></div></div>
-        <div class="contact-detail"><div class="icn" aria-hidden="true">&#128230;</div><div><strong>Custom work</strong><br>Most custom boards take about 2&ndash;3 weeks, depending on the queue. Shipping and local pickup can both be arranged.</div></div>
+        {LOCATION_DETAIL}<div class="contact-detail"><div class="icn" aria-hidden="true">&#128230;</div><div><strong>Custom work</strong><br>Most custom boards take about 2&ndash;3 weeks, depending on the queue. Shipping and local pickup can both be arranged.</div></div>
         {flame()}
         <p class="note" style="margin-top:18px;">Prefer to message on social? The shop is active on <a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a> and <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a> &mdash; photos of recent work go up there first.</p>
       </div>
@@ -528,9 +695,9 @@ contact_body = f"""
 """
 write("contact.html", head_and_header(
     "contact",
-    "Contact the Shop | Made by J Woodworking",
-    f"Contact Made by J Woodworking about custom wood-burned boards. Email {EMAIL}, "
-    f"call {PHONE_TEXT}, or find the shop on Facebook and Instagram.",
+    f"Contact the Shop | {BRAND}{IN_PLACE}",
+    f"Contact {BRAND}{IN_PLACE} about a custom wood-burned board. "
+    f"Email {EMAIL} or call {PHONE_TEXT}.",
     "contact.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("Contact", "contact.html")]),
                 {"@context": "https://schema.org", "@type": "ContactPage",
@@ -562,22 +729,52 @@ write("contact-success.html", head_and_header(
 ), success_body)
 
 # ---------------------------------------------------------------- SITEMAP
-pages = [("", "1.0"), ("about.html", "0.8"), ("gallery.html", "0.9"), ("contact.html", "0.8")]
+def git_lastmod(*paths):
+    """Date of the last commit touching any of these paths, for <lastmod>.
+
+    Google uses lastmod only when it is honest, so it comes from git history
+    rather than the build time (every deploy would otherwise claim every page
+    changed). Returns None outside a git checkout; the tag is then left out.
+    """
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *paths],
+                             cwd=ROOT, capture_output=True, text=True, timeout=15)
+        day = out.stdout.strip()
+        return day if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else None
+    except Exception:
+        return None
+
+# (path, priority, sources whose commits change the page, images on the page)
+pages = [
+    ("",             "1.0", ["build_pages.py"], ["/assets/logo-large.webp"]),
+    ("about.html",   "0.8", ["build_pages.py", "public/assets"], ["/assets/about-booth-1400.jpg"]),
+    ("gallery.html", "0.9", ["build_pages.py", "public/catalog"], [catalog_url(p) for p in photos]),
+    ("contact.html", "0.8", ["build_pages.py"], []),
+]
 sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for path, prio in pages:
-    sitemap.append(f"  <url><loc>{SITE}/{path}</loc>"
-                   f"<changefreq>monthly</changefreq><priority>{prio}</priority></url>")
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+           '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+for path, prio, sources, images in pages:
+    lastmod = git_lastmod(*sources)
+    sitemap.append("  <url>")
+    sitemap.append(f"    <loc>{esc(SITE + '/' + path)}</loc>")
+    if lastmod:
+        sitemap.append(f"    <lastmod>{lastmod}</lastmod>")
+    sitemap.append(f"    <changefreq>monthly</changefreq><priority>{prio}</priority>")
+    for img in images[:1000]:               # the image-sitemap limit per page
+        sitemap.append(f"    <image:image><image:loc>{esc(SITE + img)}</image:loc></image:image>")
+    sitemap.append("  </url>")
 sitemap.append("</urlset>")
-open(os.path.join(OUT, "sitemap.xml"), "w").write("\n".join(sitemap) + "\n")
+with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+    f.write("\n".join(sitemap) + "\n")
 print("wrote sitemap.xml")
 
-open(os.path.join(OUT, "robots.txt"), "w").write(
-    "User-agent: *\n"
-    "Allow: /\n"
-    "Disallow: /contact-success.html\n\n"
-    f"Sitemap: {SITE}/sitemap.xml\n"
-)
+# The thank-you page is kept out of search by its noindex tag. It must NOT also
+# be blocked here: a crawler that can't fetch the page never sees the noindex.
+with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
+    f.write("User-agent: *\n"
+            "Allow: /\n\n"
+            f"Sitemap: {SITE}/sitemap.xml\n")
 print("wrote robots.txt")
 
 print("\nAll pages generated.")

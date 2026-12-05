@@ -14,30 +14,54 @@
 
 # Retired pages -> their closest replacement, so old links and anything
 # already indexed by Google lands somewhere useful instead of a 404.
+# force = true makes the redirect win even if an old copy of the file is still
+# sitting in public/ (without it Netlify serves the file and skips the rule).
 [[redirects]]
   from = "/customize.html"
   to = "/contact.html"
   status = 301
+  force = true
 [[redirects]]
   from = "/build.html"
   to = "/contact.html"
   status = 301
+  force = true
 [[redirects]]
   from = "/shop.html"
   to = "/gallery.html"
   status = 301
+  force = true
 [[redirects]]
   from = "/order-success.html"
   to = "/"
   status = 301
+  force = true
 [[redirects]]
   from = "/order-cancel.html"
   to = "/"
   status = 301
+  force = true
 [[redirects]]
   from = "/admin.html"
   to = "/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/account.html"
+  to = "/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/admin-approve.html"
+  to = "/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/customizer-snippet.html"
+  to = "/"
+  status = 301
+  force = true
 
 # ---------------------------------------------------------------- HEADERS
 [[headers]]
