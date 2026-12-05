@@ -216,7 +216,7 @@ html.lb-locked{overflow:hidden;}
 .opt-tag{font-size:1em;}
 /* Inline links in sentences: taller hit area without breaking text flow */
 .note{line-height:1.8;}
-.note a,.prose a{padding:4px 0;}
+.note a,.prose a,.gallery-empty a{padding:4px 0;}
 
 /* ============================================================
    Cross-browser fallbacks (sweep 4)
@@ -322,3 +322,6 @@ html.lb-locked{overflow:hidden;}
 .lb-count,.lb-hint{text-shadow:0 1px 4px rgba(20,14,9,.9),0 0 12px rgba(20,14,9,.7);}
 .lb-close,.lb-nav{background:rgba(20,14,9,.68);box-shadow:0 2px 12px rgba(20,14,9,.5);}
 .lb-close:hover,.lb-nav:hover{background:var(--ember-d);}
+/* Gallery with no photos in it yet */
+.gallery-empty{text-align:center;max-width:52ch;margin:10px auto 0;color:var(--grain);}
+.gallery-empty .eyebrow{margin-bottom:8px;}

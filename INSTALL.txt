@@ -2,30 +2,32 @@
 MADE BY J WOODWORKING — SITE GUIDE
 ========================================================================
 This is an INFORMATIONAL site: people browse your work and contact you.
-There is no shopping cart and no online payment. Prices shown are just
-information, and you can hide them per piece (see section 3).
+There is no shopping cart and no online payment.
+
+THE SHORT VERSION
+  To add photos to the gallery, drop image files into:
+
+      public/catalog/
+
+  That's it. No list to edit, no file to keep in sync. Push the photos and
+  they appear on the site.
 
 ------------------------------------------------------------------------
 1) FILE PLACEMENT  (copy everything in, keeping the folders)
 ------------------------------------------------------------------------
   build_pages.py                <- generates the HTML pages
   netlify.toml                  <- Netlify config + redirects
-  Update-Catalog.ps1            <- helper to add new photos (see 4)
-  README.md / INSTALL.txt
+  README.md / INSTALL.txt / HANDOFF.md
   .gitignore
   public/                       <- the live site
-    catalog.json                <- the ONE list of pieces
-    catalog/<section>/...       <- your board photos
-    assets/                     <- logo, favicon, og-image.png
+    catalog/                    <- YOUR GALLERY PHOTOS GO HERE
+    assets/                     <- logo, favicon, share image, About photo
     css/ , js/
     *.html                      <- GENERATED. Don't hand-edit these;
-                                   edit build_pages.py or catalog.json.
+                                   edit build_pages.py instead.
 
-If you use git: drop these in your repo root, commit, and push.
-Netlify rebuilds the pages automatically on every deploy.
-
-NOTE: catalog.json lives INSIDE the public/ folder so the gallery can read
-it directly in your browser for instant local previews (see section 6).
+If you use git: drop these in your repo root, commit, and push. Netlify
+rebuilds the pages automatically on every deploy.
 
 ------------------------------------------------------------------------
 2) YOUR CONTACT DETAILS (already set up)
@@ -35,9 +37,7 @@ it directly in your browser for instant local previews (see section 6).
   Facebook   https://www.facebook.com/share/1FU1TnjQFk/
   Instagram  https://www.instagram.com/madebyj1923/
 
-These appear on the Contact page and in the footer of every page. Each
-gallery piece also has an "Ask about this" button that opens an email with
-the piece's name already in the subject line.
+These appear on the Contact page and in the footer of every page.
 
 To change any of them, edit the block near the top of build_pages.py
 marked "SITE CONSTANTS", then rebuild. They update everywhere at once.
@@ -46,116 +46,82 @@ The contact form uses Netlify Forms. In Netlify, go to Forms and add a
 notification email so submissions land in your inbox.
 
 ------------------------------------------------------------------------
-3) ADDING / CHANGING PIECES IN THE GALLERY
+3) THE GALLERY — just add photos to the folder
 ------------------------------------------------------------------------
-  STEP A — put the photo in the right folder:
-       public/catalog/cutting-boards/
-       public/catalog/tables/
-       public/catalog/butcher-blocks/
+  Put any .jpg, .jpeg, .png, .webp, .gif or .avif file into
+  public/catalog/ and it shows up in the gallery on the next build.
+  Delete a file and it disappears. Nothing else to update.
 
-  STEP B — open public/catalog.json and add a line under "products":
-       "tables/oak-dining-top.jpg": { "title": "Oak Dining Top", "price": 1600, "dimensions": "60\" x 30\" x 30\" tall" },
-       (only "title" affects what visitors see - see below)
+  The gallery is ONE grid of photographs - no categories, and no names,
+  prices or sizes printed on the page. Click a photo and it opens full
+  screen, where you can click again to zoom in and drag to look around.
+  Close it with the X, the Esc key, or by clicking the dark area.
 
-     - The key is the path INSIDE public/catalog/ (folder/filename).
-     - price is whole US dollars, no "$" and no decimals.
-     - dimensions is free text - write it however you like
-       (14" round, 16" x 11" x 0.75", 30 cm...).
+  ORDER
+     Photos appear in file-name order. To control the order, start the
+     names with numbers:
+         01-walnut-river-board.jpg
+         02-maple-end-grain.jpg
+         03-cherry-paddle.jpg
+     The "01-" part is stripped out before the name is used anywhere.
 
-  WHAT THE GALLERY SHOWS:
-     The gallery is a grid of photographs and nothing else - no names, no
-     prices, no sizes are printed on the page. Click or tap any photo and it
-     opens full screen, where you can click it again to zoom in and drag to
-     look around. Close it with the X in the corner, the Esc key, or by
-     clicking the dark area around the photo.
+  NAMES MATTER (even though they're never shown)
+     The file name becomes the photo's description for screen readers and
+     for Google image search:
+         walnut-river-board.jpg  ->  "Walnut River Board"
+     Camera names like IMG_4821.jpg are recognised and given a plain
+     generic description instead, so they do no harm - but naming the file
+     after the piece is one of the easiest search wins you have.
 
-     "title" is still worth filling in: it is never shown on screen, but it
-     is what screen readers announce and what Google reads for image search.
+  SUB-FOLDERS
+     You can group files into sub-folders if it helps you keep track. The
+     gallery still shows everything together in one grid.
 
-     "price" and "dimensions" are kept in the file but are NOT displayed
-     anywhere right now. Leave them, set them, or ignore them as you like -
-     they're there so the numbers can be switched back on later without
-     retyping everything.
+  BEFORE YOU ADD PHOTOS
+     With an empty folder the Gallery page shows a short "photos on the
+     way" message pointing people at Facebook, Instagram and the contact
+     form, so it never looks broken.
 
-  ADD A NEW CATEGORY (e.g. "Coasters"):
-     1. Make the folder  public/catalog/coasters/  and add photos.
-     2. In public/catalog.json add to "sections":
-            { "id": "coasters", "title": "Coasters" }
-        (order in that list = order on the Gallery page)
-     3. Add the photos under "products" using  coasters/yourphoto.jpg
-
-  Then commit + push (or run:  python build_pages.py  to preview locally).
-
-------------------------------------------------------------------------
-4) SHORTCUT: auto-add new photos with the PowerShell script
-------------------------------------------------------------------------
-  Instead of typing each new photo into catalog.json by hand:
-
-     1. Drop the new photos into the right folders under public/catalog/.
-     2. Right-click  Update-Catalog.ps1  ->  "Run with PowerShell".
-        (Or in PowerShell, from the project folder:  ./Update-Catalog.ps1 )
-     3. If Windows blocks it, run this once in the same window:
-           Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-        then  ./Update-Catalog.ps1
-
-  WHAT IT DOES:
-     - Adds each new photo to catalog.json with price 0, empty dimensions,
-       and a title guessed from the file name
-       (walnut-river-slab.jpg -> "Walnut River Slab").
-     - Registers any brand-new category folder automatically.
-     - Never changes titles, prices or dimensions you've already set.
-     - Lists (but never deletes) entries whose photo is missing.
-     - Rebuilds the pages for you when Python is installed.
-
-  PREVIEW FIRST:  ./Update-Catalog.ps1 -WhatIf     (writes nothing)
-
-  AFTER RUNNING: open catalog.json and set the real title, price and
-  dimensions for each new piece.
+  PHOTO SIZE
+     Straight-off-the-phone photos are fine, but they're big. Resizing the
+     long edge to about 1600px before adding them will make the page load
+     noticeably faster for people on phone data.
 
 ------------------------------------------------------------------------
-5) PUTTING CHANGES LIVE
+4) PUTTING CHANGES LIVE
 ------------------------------------------------------------------------
-  Commit and push. Netlify runs build_pages.py and regenerates every page
-  from catalog.json, including sitemap.xml for Google.
+  Commit and push. Netlify runs build_pages.py, scans public/catalog/, and
+  regenerates every page plus sitemap.xml for Google.
 
   The stylesheet and script are stamped with a version code that changes
-  whenever you change them, so visitors never get served a stale, half-broken
-  version of the site after a deploy. You don't have to do anything for this
-  - it happens during the build.
-
-  If you edit catalog.json but DON'T rebuild, the live pages won't change
-  - the site is pre-built on purpose, because it makes pages load fast and
-  helps them rank. Pushing always rebuilds.
+  whenever they change, so visitors never get served a stale, half-broken
+  version of the site after a deploy. That happens automatically.
 
 ------------------------------------------------------------------------
-6) LOCAL PREVIEW: see gallery edits instantly (no rebuild)
+5) LOCAL PREVIEW: see photos appear without rebuilding
 ------------------------------------------------------------------------
-  The GALLERY reads catalog.json straight from your browser when you
-  preview on your own computer.
-
      1. Serve the site locally - opening the HTML files directly with
-        file:// will NOT work. Easiest options:
-          - VS Code "Live Server" extension, or
-          - from the public folder:  python -m http.server 8888
-            then open  http://localhost:8888
-     2. Edit public/catalog.json (or run Update-Catalog.ps1).
-     3. Refresh. The gallery updates immediately.
+        file:// will NOT work. From the public folder run:
+            python -m http.server 8888
+        then open  http://localhost:8888
+     2. Drop photos into public/catalog/.
+     3. Refresh the browser. They appear immediately - no rebuild.
 
-  This only happens on localhost. Visitors to the live site always get the
-  fast pre-built gallery. The other pages (home, about, contact) are static,
-  so refresh those with a rebuild.
+  This only happens on localhost, where the dev server can list the folder
+  for the browser. Visitors to the live site always get the fast pre-built
+  grid. The other pages (home, about, contact) are static, so changes there
+  need a rebuild:  python build_pages.py
 
 ------------------------------------------------------------------------
-7) SEARCH ENGINES (SEO) — what's already done
+6) SEARCH ENGINES (SEO) — what's already done
 ------------------------------------------------------------------------
   - Every page has its own title, description and canonical address.
-  - Facebook / Instagram / text-message link previews use a proper share
-    image: public/assets/og-image.png (your logo on a wood-grain card).
+  - Link previews on Facebook, Instagram and text messages use a proper
+    share image: public/assets/og-image.png.
   - Structured data tells Google this is a business, with your email,
-    phone and social profiles attached.
-  - sitemap.xml and robots.txt are regenerated on every build, so they
-    can never drift out of date.
-  - Photos carry descriptive alt text and real width/height, which helps
+    phone and social profiles attached, and lists the gallery photos.
+  - sitemap.xml and robots.txt are regenerated on every build.
+  - Photos get descriptive alt text and real width/height, which helps
     both image search and page-speed scores.
 
   WORTH DOING YOURSELF, ONCE THE SITE IS LIVE:
@@ -164,12 +130,10 @@ notification email so submissions land in your inbox.
      2. Create a free Google Business Profile - for a local shop that is
         usually the single biggest search win, more than anything on the
         site itself.
-     3. Replace the placeholder board photos with real ones, and give each
-        piece a descriptive title (wood type + what it is). Those titles
-        are what people actually search for.
+     3. Name your photo files after the piece (see section 3).
 
 ------------------------------------------------------------------------
-8) DNS REMINDER (Cloudflare + Netlify)
+7) DNS REMINDER (Cloudflare + Netlify)
 ------------------------------------------------------------------------
   Keep the DNS records on "DNS only" (grey cloud, NOT the orange cloud),
   and set SSL/TLS to Full. Proxying through Cloudflare caused a 403 before.

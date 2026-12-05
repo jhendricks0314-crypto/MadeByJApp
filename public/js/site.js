@@ -43,11 +43,12 @@ function escapeHTML(s) {
 }
 
 /* ============================================================
-   Local live preview: on localhost, read catalog.json in the
-   browser and rebuild the gallery from it — so you can edit
-   public/catalog.json, refresh, and see the change with no
-   rebuild. On the live site this does nothing; the gallery stays
-   the static, pre-built version (faster + search-friendly).
+   Local live preview: when you're looking at the site on your own
+   computer, read the photo folder directly and rebuild the grid from
+   it — so dropping a new photo into public/catalog/ shows up on a
+   refresh, with no rebuild. Needs a dev server that lists folders
+   (python -m http.server does). On the live site this does nothing:
+   visitors get the pre-built grid, which is faster and search-friendly.
    ============================================================ */
 function isLocalPreview() {
   var h = location.hostname;
@@ -55,36 +56,51 @@ function isLocalPreview() {
     h.endsWith(".local") ||
     /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
 }
+function naturalKey(s) {
+  return s.replace(/\d+/g, function (n) { return n.padStart(10, "0"); }).toLowerCase();
+}
+function titleFromFilename(name) {
+  var base = name.replace(/\.[^.]+$/, "");
+  if (/^(img|dsc|dscn|dcim|pxl|photo|image|gopr|mvimg|screenshot)[\W_]*[\d_-]+$/i.test(base) ||
+      /^[\d\W_]+$/.test(base)) return null;        // camera noise, not a name
+  base = base.replace(/^\d+\s*[-_. ]\s*/, "");   // drop an "01-" ordering prefix
+  var words = base.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!words) return null;
+  return words.replace(/\w\S*/g, function (w) {
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  });
+}
 function liveRefreshGallery() {
   var host = document.getElementById("gallerySections");
   if (!host || !isLocalPreview()) return;
-  fetch("/catalog.json", { cache: "no-store" })
-    .then(function (res) { return res.ok ? res.json() : null; })
-    .then(function (cat) {
-      if (!cat || !cat.sections || !cat.products) return;
-      var html = "";
-      cat.sections.forEach(function (sec) {
-        var keys = Object.keys(cat.products).filter(function (k) {
-          return k.indexOf(sec.id + "/") === 0;
-        });
-        if (!keys.length) return;
-        var tiles = keys.map(function (k) {
-          var img = "/catalog/" + k;
-          var t = escapeHTML(cat.products[k].title || "");
-          return '<button class="tile" type="button" data-image="' + img + '" data-title="' + t +
-            '" aria-label="View ' + t + ' larger">' +
-            '<img class="photo" src="' + img + '" loading="lazy" decoding="async" alt="' + t +
-            ' — handmade wood-burned board by Made by J Woodworking"></button>';
-        }).join("");
-        var noun = keys.length === 1 ? "piece" : "pieces";
-        html += '<section class="grid-section" aria-labelledby="sec-' + escapeHTML(sec.id) + '">' +
-          '<div class="grid-head"><h2 id="sec-' + escapeHTML(sec.id) + '">' + escapeHTML(sec.title) +
-          '</h2><span class="count">' + keys.length + " " + noun + "</span></div>" +
-          '<div class="photo-grid">' + tiles + "</div></section>";
+  fetch("/catalog/", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.text() : null; })
+    .then(function (listing) {
+      if (!listing) return;                         // no folder listing available
+      var doc = new DOMParser().parseFromString(listing, "text/html");
+      var files = [];
+      Array.prototype.forEach.call(doc.querySelectorAll("a[href]"), function (a) {
+        var href = a.getAttribute("href").split("?")[0].split("#")[0];
+        if (/\.(jpe?g|png|webp|gif|avif)$/i.test(href)) {
+          files.push(decodeURIComponent(href.replace(/^.*\//, "")));
+        }
       });
-      host.innerHTML = html;
+      if (!files.length) return;                    // nothing there — keep what's rendered
+      files.sort(function (a, b) { return naturalKey(a) < naturalKey(b) ? -1 : 1; });
+      var tiles = files.map(function (f) {
+        var src = "/catalog/" + encodeURIComponent(f);
+        var name = titleFromFilename(f);
+        var desc = name ? name + " \u2014 handmade wood-burned board by Made by J Woodworking"
+                        : "Handmade wood-burned board by Made by J Woodworking";
+        var label = name ? "View " + name + " larger" : "View this photo larger";
+        return '<button class="tile" type="button" data-image="' + escapeHTML(src) +
+          '" aria-label="' + escapeHTML(label) + '">' +
+          '<img class="photo" src="' + escapeHTML(src) + '" loading="lazy" decoding="async" alt="' +
+          escapeHTML(desc) + '"></button>';
+      }).join("");
+      host.innerHTML = '<div class="photo-grid">' + tiles + "</div>";
     })
-    .catch(function () { /* file:// or not served — keep the static tiles */ });
+    .catch(function () { /* file:// or no listing — keep the pre-built grid */ });
 }
 liveRefreshGallery();
 

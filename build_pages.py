@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the Made by J Woodworking site from public/catalog.json.
+"""Generate the Made by J Woodworking site.
 
-Informational site: gallery + about + contact. No cart, no checkout.
+The gallery is built from whatever images sit in public/catalog/ — there is no
+list to maintain. Informational site: gallery + about + contact. No cart.
 Run:  python3 build_pages.py
 """
-import os, json, html, hashlib
+import os, json, html, hashlib, re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
-CATALOG = json.load(open(os.path.join(OUT, "catalog.json")))
 
 # ---------------------------------------------------------------- SITE CONSTANTS
 SITE        = "https://madebyj-woodworking.com"
@@ -361,64 +361,100 @@ write("about.html", head_and_header(
 ), about_body)
 
 # ---------------------------------------------------------------- GALLERY
-def board_card(path, info, eager=False):
-    """One gallery tile: the photo and nothing else.
+# The gallery is built straight from whatever is sitting in public/catalog/.
+# There is no list to maintain: drop photos in the folder and they show up on
+# the next build (Netlify builds on every deploy, so pushing is enough).
+PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
+CATALOG_DIR = os.path.join(OUT, "catalog")
 
-    No title, price or dimensions are shown — the piece's name lives only in
-    the alt text and the aria-label, where screen readers and search engines
-    can use it but nothing is drawn on screen.
-    """
-    img = "/catalog/" + path
-    title = esc(info["title"])
+def natural_key(s):
+    """Sort so photo2 comes before photo10."""
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", s)]
+
+def scan_photos():
+    """Every image under public/catalog/, including sub-folders, as one flat list."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(CATALOG_DIR):
+        dirnames.sort(key=natural_key)
+        for fn in filenames:
+            if fn.lower().endswith(PHOTO_EXTS) and not fn.startswith("."):
+                rel = os.path.relpath(os.path.join(dirpath, fn), CATALOG_DIR)
+                found.append(rel.replace(os.sep, "/"))
+    found.sort(key=natural_key)
+    return found
+
+# Camera file names ("IMG_4821", "DSC00012", "PXL_20261204_193355") say nothing
+# useful, so they get a generic description rather than a garbled one.
+CAMERA_NAME = re.compile(
+    r"^(img|dsc|dscn|dcim|pxl|photo|image|gopr|mvimg|screenshot)[\W_]*[\d_\-]+$|^[\d\W_]+$",
+    re.I)
+
+def title_from_filename(rel_path):
+    """A readable name from the file name, or None if the name is just camera noise."""
+    base = os.path.splitext(os.path.basename(rel_path))[0]
+    if CAMERA_NAME.match(base):
+        return None
+    # a leading "01-" / "02_" is an ordering prefix, not part of the name
+    base = re.sub(r"^\d+\s*[-_. ]\s*", "", base)
+    words = re.sub(r"\s+", " ", re.sub(r"[-_]+", " ", base)).strip()
+    return words.title() if words else None
+
+def board_card(rel_path, eager=False):
+    """One gallery tile: the photo and nothing else."""
+    img = "/catalog/" + rel_path
+    name = title_from_filename(rel_path)
+    desc = (f"{name} — handmade wood-burned board by {BRAND}" if name
+            else f"Handmade wood-burned board by {BRAND}")
+    label = f"View {name} larger" if name else "View this photo larger"
     size = img_size(img)
     dim_attrs = f' width="{size[0]}" height="{size[1]}"' if size else ""
     load_attr = ' loading="eager" fetchpriority="high"' if eager else ' loading="lazy"'
-
-    return f"""        <button class="tile" type="button" data-image="{img}" data-title="{title}" aria-label="View {title} larger">
-          <img class="photo" src="{img}"{dim_attrs}{load_attr} decoding="async" alt="{title} — handmade wood-burned board by Made by J Woodworking">
+    return f"""        <button class="tile" type="button" data-image="{esc(img)}" aria-label="{esc(label)}">
+          <img class="photo" src="{esc(img)}"{dim_attrs}{load_attr} decoding="async" alt="{esc(desc)}">
         </button>"""
 
-sections_html, ld_items, card_n = [], [], 0
-products = CATALOG["products"]
-for sec in CATALOG["sections"]:
-    sid, stitle = sec["id"], sec["title"]
-    items = [(p, products[p]) for p in products if p.startswith(sid + "/")]
-    if not items:
-        continue
-    cards = []
-    for p, info in items:
-        cards.append(board_card(p, info, eager=(card_n < 2)))
-        card_n += 1
-        ld_items.append({
-            "@type": "ListItem", "position": len(ld_items) + 1,
-            "item": {"@type": "ImageObject",
-                     "name": info["title"],
-                     "contentUrl": SITE + "/catalog/" + p,
-                     "description": (info.get("dimensions") or "").strip()
-                                    or f"{info['title']} by {BRAND}"},
-        })
-    sections_html.append(f"""
-    <section class="grid-section" aria-labelledby="sec-{esc(sid)}">
-      <div class="grid-head">
-        <h2 id="sec-{esc(sid)}">{esc(stitle)}</h2>
-        <span class="count">{len(items)} {'piece' if len(items) == 1 else 'pieces'}</span>
-      </div>
-      <div class="photo-grid">
-{chr(10).join(cards)}
-      </div>
-    </section>""")
+EMPTY_GALLERY = """
+    <div class="gallery-empty">
+      <p class="eyebrow">Photos on the way</p>
+      <p>New pieces are being photographed for the gallery. In the meantime, the latest
+      work goes up on <a href="%s" target="_blank" rel="noopener">Facebook</a> and
+      <a href="%s" target="_blank" rel="noopener">Instagram</a> &mdash; or
+      <a href="/contact.html">send a message</a> and the shop will share photos directly.</p>
+    </div>""" % (FACEBOOK, INSTAGRAM)
+
+photos = scan_photos()
+ld_items = []
+for i, rel in enumerate(photos):
+    nm = title_from_filename(rel)
+    ld_items.append({
+        "@type": "ListItem", "position": i + 1,
+        "item": {"@type": "ImageObject",
+                 "name": nm or f"Handmade board by {BRAND}",
+                 "contentUrl": SITE + "/catalog/" + rel,
+                 "description": (f"{nm} by {BRAND}" if nm
+                                 else f"Handmade wood-burned board by {BRAND}")},
+    })
+
+grid_html = ""
+if photos:
+    tiles = "\n".join(board_card(rel, eager=(i < 4)) for i, rel in enumerate(photos))
+    grid_html = f"""
+    <div class="photo-grid">
+{tiles}
+    </div>"""
+print(f"gallery: {len(photos)} photo(s) found in public/catalog/")
 
 gallery_body = f"""
   <section class="page-hero">
     <div class="wrap">
       <p class="eyebrow">Off the workbench</p>
       <h1>The Gallery</h1>
-      <p class="lede">A look at what's come off the workbench. Tap any photo to open it full screen and zoom in &mdash; and if one catches your eye, the shop is a message away.</p>
+      <p class="lede">{"A look at what's come off the workbench. Tap any photo to open it full screen and zoom in &mdash; and if one catches your eye, the shop is a message away." if photos else "A look at what's come off the workbench &mdash; new photos are going up here soon."}</p>
     </div>
   </section>
   <section class="section">
     <div class="wrap">
-      <div id="gallerySections">{''.join(sections_html)}</div>
+      <div id="gallerySections">{grid_html if photos else EMPTY_GALLERY}</div>
       <p class="note">Looking for something you don't see here? <a href="/contact.html">Ask about a commission</a> &mdash; most pieces start as a conversation.</p>
     </div>
   </section>
@@ -434,8 +470,8 @@ write("gallery.html", head_and_header(
                  "name": "Gallery — " + BRAND, "url": SITE + "/gallery.html",
                  "description": "Handmade wood-burned boards by Made by J Woodworking.",
                  "publisher": {"@id": SITE + "/#organization"},
-                 "mainEntity": {"@type": "ItemList", "numberOfItems": len(ld_items),
-                                "itemListElement": ld_items}}]
+                 **({"mainEntity": {"@type": "ItemList", "numberOfItems": len(ld_items),
+                                    "itemListElement": ld_items}} if ld_items else {})}]
 ), gallery_body)
 
 # ---------------------------------------------------------------- CONTACT
