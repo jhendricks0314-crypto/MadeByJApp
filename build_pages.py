@@ -21,6 +21,31 @@ INSTAGRAM   = "https://www.instagram.com/madebyj1923/"
 OG_IMAGE    = SITE + "/assets/og-image.png"
 TAGLINE     = "Handmade wood-burned boards, made one at a time."
 
+# ---------------------------------------------------------------- LOCAL SEO
+# Where the shop sells. Listed once in visible copy (Contact) and once in the
+# structured data — that is what local search actually reads. Repeating town
+# names all over the pages is keyword stuffing and works against you.
+REGION      = "Northwest Arkansas"
+REGION_ABBR = "NWA"
+# Washington County, then Benton County, then nearby.
+TOWNS = [
+    "Fayetteville", "Springdale", "Johnson", "Farmington", "Prairie Grove",
+    "Elkins", "Greenland", "Goshen", "Tontitown", "West Fork", "Winslow",
+    "Lincoln", "Elm Springs",
+    "Rogers", "Bentonville", "Bella Vista", "Centerton", "Lowell",
+    "Cave Springs", "Pea Ridge", "Siloam Springs", "Gravette", "Gentry",
+    "Highfill", "Decatur",
+    "Huntsville", "Eureka Springs",
+]
+# What the shop actually makes — the words customers type into a search box.
+PRODUCTS = [
+    "custom cutting boards", "charcuterie boards", "serving and cheese boards",
+    "end-grain butcher blocks", "live-edge slabs and tables",
+    "laser-engraved and personalized boards", "planter boxes",
+    "loft beds and built-ins", "wedding, housewarming and Father's Day gifts",
+    "corporate and closing gifts",
+]
+
 def esc(s):
     return html.escape(str(s), quote=True)
 
@@ -53,23 +78,44 @@ JS_URL = asset_url("/js/site.js")
 # ---------------------------------------------------------------- STRUCTURED DATA
 ORG_LD = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    # LocalBusiness tells search engines this serves a place, not the whole web.
+    "@type": ["Organization", "LocalBusiness"],
     "@id": SITE + "/#organization",
     "name": BRAND,
-    "alternateName": "Made by J",
+    "alternateName": ["Made by J", "Made By J Woodworking"],
     "url": SITE + "/",
     "logo": {"@type": "ImageObject", "url": SITE + "/assets/logo-large.webp"},
     "image": OG_IMAGE,
-    "description": "Handmade, wood-burned cutting boards, butcher blocks, and tables, "
-                   "made one at a time by Made by J Woodworking.",
+    "description": f"Handmade custom cutting boards, charcuterie boards, butcher blocks "
+                   f"and laser-engraved wood gifts, made one at a time in {REGION}.",
+    "slogan": TAGLINE,
     "email": EMAIL,
     "telephone": PHONE_TEL,
+    "priceRange": "$$",
     "sameAs": [FACEBOOK, INSTAGRAM],
+    "address": {"@type": "PostalAddress", "addressRegion": "AR", "addressCountry": "US"},
+    # Service-area business: no storefront, but a clear patch it covers.
+    "areaServed": (
+        [{"@type": "AdministrativeArea", "name": REGION}] +
+        [{"@type": "City", "name": f"{t}, AR"} for t in TOWNS]
+    ),
+    "knowsAbout": PRODUCTS + ["woodworking", "hardwood", "maple", "walnut", "cherry",
+                              "end grain", "live edge", "laser engraving"],
+    "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Handmade woodwork",
+        "itemListElement": [
+            {"@type": "Offer",
+             "itemOffered": {"@type": "Product", "name": p.capitalize()}}
+            for p in PRODUCTS
+        ],
+    },
     "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "customer service",
         "email": EMAIL,
         "telephone": PHONE_TEL,
+        "areaServed": "US",
         "availableLanguage": "English",
     },
 }
@@ -182,7 +228,7 @@ FOOTER = f"""  </main>
             <img src="/assets/logo-small.webp" width="48" height="48" alt="">
             <span class="brand-name">Made by J<small>Woodworking</small></span>
           </div>
-          <p class="footer-blurb">Handmade wood-burned boards from the workshop. One board, one story, burned to last.</p>
+          <p class="footer-blurb">Handmade cutting boards, charcuterie boards and custom woodwork from the shop in {REGION}. One board, one story, burned to last.</p>
         </div>
 
         <nav class="footer-col" aria-label="Footer">
@@ -255,10 +301,29 @@ home_body = f"""
     <div class="wrap">
       <h2 class="sr-only">What makes these boards different</h2>
       <div class="features">
-        <div class="feature"><div class="icn" aria-hidden="true">&#128293;</div><h3>Burned, not printed</h3><p>Every line is wood-burned by hand. The grain shows through, and the marks stay for good.</p></div>
-        <div class="feature"><div class="icn" aria-hidden="true">&#129717;</div><h3>Solid hardwood</h3><p>Real wood with real character &mdash; maple, walnut, cherry, and pine, chosen and finished by hand.</p></div>
-        <div class="feature"><div class="icn" aria-hidden="true">&#9997;&#65039;</div><h3>Made yours</h3><p>Browse the gallery for finished pieces, or get in touch about a custom board of your own.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#128293;</div><h3>Burned in, not printed on</h3><p>Designs are laser engraved into the wood itself, so the grain shows through and the marks stay for good.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#129717;</div><h3>Solid hardwood</h3><p>Maple, walnut, cherry and more &mdash; every board chosen by hand for its color, contrast and grain.</p></div>
+        <div class="feature"><div class="icn" aria-hidden="true">&#9997;&#65039;</div><h3>Personalized to order</h3><p>Wedding and housewarming gifts, Father&rsquo;s Day, closing gifts, or a board with your own name on it.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center" style="margin:0 0 6px;">What comes out of the shop</h2>
+      <p class="lede center" style="margin:0 auto 26px;">Most of it starts as a conversation. If you don&rsquo;t see it here, ask &mdash; odds are it can be built.</p>
+      <ul class="make-list">
+        <li>Custom cutting boards</li>
+        <li>Charcuterie &amp; grazing boards</li>
+        <li>Cheese &amp; serving boards</li>
+        <li>End-grain butcher blocks</li>
+        <li>Live-edge slabs &amp; tables</li>
+        <li>Laser-engraved &amp; personalized boards</li>
+        <li>Wedding &amp; housewarming gifts</li>
+        <li>Corporate &amp; closing gifts</li>
+        <li>Planter boxes</li>
+        <li>Loft beds &amp; built-ins</li>
+      </ul>
     </div>
   </section>
 
@@ -276,9 +341,9 @@ home_body = f"""
 """
 write("index.html", head_and_header(
     "home",
-    "Made by J Woodworking | Handmade Wood-Burned Boards",
-    "Handmade, wood-burned cutting boards, butcher blocks, and tables from the workshop of Made by J. "
-    "Browse the gallery or ask about a custom commission.",
+    "Custom Cutting & Charcuterie Boards NWA | Made by J",
+    f"Handmade cutting boards, charcuterie boards and butcher blocks, laser engraved to order "
+    f"in NW Arkansas — Fayetteville, Springdale, Rogers, Bentonville.",
     "", structured=[ORG_LD, {
         "@context": "https://schema.org", "@type": "WebSite",
         "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND,
@@ -293,7 +358,7 @@ write("index.html", head_and_header(
 about_body = f"""
   <section class="page-hero">
     <div class="wrap">
-      <p class="eyebrow">The shop behind the boards</p>
+      <p class="eyebrow">A {REGION} woodshop</p>
       <h1>About Made by J</h1>
       <p class="lede">Sawdust, patience, and a laser engraver.</p>
     </div>
@@ -346,9 +411,9 @@ about_body = f"""
 """
 write("about.html", head_and_header(
     "about",
-    "About the Shop | Made by J Woodworking",
-    "The story behind Made by J Woodworking: handmade boards and custom commissions, from "
-    "choosing wood for its grain and contrast to the final coat of oil.",
+    "About the Shop | Northwest Arkansas Woodworker | Made by J",
+    f"The story behind Made by J Woodworking, a {REGION} shop making custom cutting boards, "
+    f"charcuterie boards and laser-engraved gifts one piece at a time.",
     "about.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("About", "about.html")]),
                 {"@context": "https://schema.org", "@type": "AboutPage",
@@ -485,8 +550,8 @@ gallery_body = f"""
   <section class="page-hero">
     <div class="wrap">
       <p class="eyebrow">Off the workbench</p>
-      <h1>The Gallery</h1>
-      <p class="lede">{"A look at what's come off the workbench. Tap any photo to open it full screen and zoom in &mdash; and if one catches your eye, the shop is a message away." if photos else "A look at what's come off the workbench &mdash; new photos are going up here soon."}</p>
+      <h1>Handmade boards &amp; custom woodwork</h1>
+      <p class="lede">{"Cutting boards, charcuterie boards, butcher blocks and one-off commissions from the shop in " + REGION + ". Tap any photo to open it full screen and zoom in &mdash; if one catches your eye, the shop is a message away." if photos else "Cutting boards, charcuterie boards and custom woodwork from the shop in " + REGION + " &mdash; new photos are going up here soon."}</p>
     </div>
   </section>
   <section class="section">
@@ -498,9 +563,9 @@ gallery_body = f"""
 """
 write("gallery.html", head_and_header(
     "gallery",
-    "Gallery of Handmade Boards | Made by J Woodworking",
-    "Photo gallery of handmade wood-burned cutting boards, butcher blocks, and live-edge tables "
-    "from Made by J Woodworking. Sizes listed; commissions welcome.",
+    "Gallery: Cutting & Charcuterie Boards | NW Arkansas",
+    f"Photos of handmade cutting boards, charcuterie boards, end-grain butcher blocks and "
+    f"live-edge pieces from Made by J Woodworking in {REGION}.",
     "gallery.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("Gallery", "gallery.html")]),
                 {"@context": "https://schema.org", "@type": "CollectionPage",
@@ -512,6 +577,7 @@ write("gallery.html", head_and_header(
 ), gallery_body)
 
 # ---------------------------------------------------------------- CONTACT
+towns_html = "\n        ".join(f"<li>{esc(town)}</li>" for town in TOWNS)
 contact_body = f"""
   <section class="page-hero">
     <div class="wrap">
@@ -562,12 +628,57 @@ contact_body = f"""
       </div>
     </div>
   </section>
+
+  <section class="section band-pine">
+    <div class="wrap center">
+      <p class="eyebrow">Where the shop delivers</p>
+      <h2 style="margin:0 0 8px;">Serving {REGION}</h2>
+      <p class="lede center" style="margin:0 auto 22px;">Local pickup and delivery around the {REGION_ABBR} area, and shipping further afield when it makes sense.</p>
+      <ul class="town-list">
+        {towns_html}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap faq-wrap">
+      <h2 class="center" style="margin:0 0 26px;">Common questions</h2>
+      <div class="faq">
+        <h3>What kinds of boards do you make?</h3>
+        <p>Custom cutting boards, charcuterie and grazing boards, cheese and serving boards, and end-grain butcher blocks &mdash; plus live-edge slabs, planter boxes, loft beds and one-off commissions.</p>
+      </div>
+      <div class="faq">
+        <h3>What woods do you use?</h3>
+        <p>Mostly hardwoods: maple, walnut and cherry, chosen by hand for colour, contrast and grain. Part of the fun is mixing species so no two boards look the same.</p>
+      </div>
+      <div class="faq">
+        <h3>Can you engrave a name, date or logo?</h3>
+        <p>Yes &mdash; designs are laser engraved straight into the wood, so they don&rsquo;t wear off. Names, dates, monograms, recipes and business logos all work.</p>
+      </div>
+      <div class="faq">
+        <h3>How long does a custom piece take?</h3>
+        <p>Most custom boards run about two to three weeks depending on the queue. Larger furniture and built-ins take longer &mdash; get in touch and the shop will give you a straight answer.</p>
+      </div>
+      <div class="faq">
+        <h3>Do you ship, or is it local pickup?</h3>
+        <p>Both. Pickup and local delivery are easy around {REGION_ABBR}; shipping can be arranged for anywhere else.</p>
+      </div>
+      <div class="faq">
+        <h3>How do I look after a wooden cutting board?</h3>
+        <p>Hand wash with warm soapy water, towel it dry, and never put it in the dishwasher or leave it soaking. Re-oil it with food-safe mineral oil every month or so and it will outlast you.</p>
+      </div>
+      <div class="faq">
+        <h3>What does a custom board cost?</h3>
+        <p>It depends on size, wood and how much engraving is involved. Send over what you have in mind and you&rsquo;ll get a price before anything is cut.</p>
+      </div>
+    </div>
+  </section>
 """
 write("contact.html", head_and_header(
     "contact",
-    "Contact the Shop | Made by J Woodworking",
-    f"Contact Made by J Woodworking about custom wood-burned boards. Email {EMAIL}, "
-    f"call {PHONE_TEXT}, or find the shop on Facebook and Instagram.",
+    "Contact | Custom Woodwork in NW Arkansas | Made by J",
+    f"Ask about a custom cutting board, charcuterie board or commission. Made by J serves "
+    f"Fayetteville, Springdale, Rogers, Bentonville and all of NW Arkansas.",
     "contact.html",
     structured=[ORG_LD, breadcrumbs([("Home", ""), ("Contact", "contact.html")]),
                 {"@context": "https://schema.org", "@type": "ContactPage",

@@ -144,24 +144,49 @@ HOW THE CONTACT FORM SENDS  ***ONE-TIME SETUP NEEDED***
   need a rebuild:  python build_pages.py
 
 ------------------------------------------------------------------------
-6) SEARCH ENGINES (SEO) — what's already done
+6) SEARCH ENGINES (SEO) — built for Northwest Arkansas
 ------------------------------------------------------------------------
-  - Every page has its own title, description and canonical address.
-  - Link previews on Facebook, Instagram and text messages use a proper
-    share image: public/assets/og-image.png.
-  - Structured data tells Google this is a business, with your email,
-    phone and social profiles attached, and lists the gallery photos.
-  - sitemap.xml and robots.txt are regenerated on every build.
-  - Photos get descriptive alt text and real width/height, which helps
-    both image search and page-speed scores.
+  WHAT'S ALREADY IN THE SITE:
+   - Page titles and descriptions lead with what you make and where:
+     "Custom Cutting & Charcuterie Boards NWA", "Gallery: Cutting &
+     Charcuterie Boards | NW Arkansas", and so on.
+   - A plain list on the home page of what comes out of the shop -
+     cutting boards, charcuterie and grazing boards, cheese and serving
+     boards, end-grain butcher blocks, live-edge slabs, laser-engraved
+     and personalized boards, wedding/housewarming/closing gifts,
+     planter boxes, loft beds. Those are the words people type.
+   - A "Serving Northwest Arkansas" panel on the Contact page listing
+     27 towns, from Fayetteville and Springdale to Rogers, Bentonville,
+     Bella Vista, Siloam Springs and out to Huntsville.
+   - A "Common questions" section on the Contact page. Those answers are
+     what gets you found for longer searches like "how do I care for a
+     wooden cutting board" - PLEASE READ THEM AND CORRECT ANYTHING THAT
+     ISN'T TRUE (lead time, shipping, woods).
+   - Machine-readable business data on every page saying you are a local
+     business, which towns you serve, and what you sell.
+   - The footer on every page says what you make and where.
 
-  WORTH DOING YOURSELF, ONCE THE SITE IS LIVE:
-     1. Add the site to Google Search Console and submit
+  WHY THERE IS NO "KEYWORDS" META TAG:
+     Google stopped using it in 2009 and search engines treat a stuffed
+     keyword list as a spam signal. Keywords work by appearing naturally
+     in real sentences, titles and headings - which is how they've been
+     added here. Repeating "Northwest Arkansas cutting boards" fifty
+     times would actively hurt your ranking.
+
+  THE THREE THINGS THAT WILL MOVE THE NEEDLE MOST (do these yourself):
+     1. GOOGLE BUSINESS PROFILE - free, at business.google.com. For a
+        local shop this outranks everything on the website put together.
+        It is what puts you in the map results when someone searches
+        "custom cutting boards near me". Choose a service-area business
+        so you don't have to publish your home address.
+     2. GOOGLE SEARCH CONSOLE - free, at search.google.com/search-console.
+        Verify the site, submit
         https://madebyj-woodworking.com/sitemap.xml
-     2. Create a free Google Business Profile - for a local shop that is
-        usually the single biggest search win, more than anything on the
-        site itself.
-     3. Name your photo files after the piece (see section 3).
+        Then in a few weeks the Performance tab shows the ACTUAL phrases
+        people typed to find you. That is the real data to optimise
+        against - come back with it and the site can be tuned to match.
+     3. ADD PHOTOS WITH DESCRIPTIVE FILE NAMES. walnut-charcuterie-board.jpg
+        tells Google what the picture is; IMG_4821.jpg tells it nothing.
 
 ------------------------------------------------------------------------
 7) DNS REMINDER (Cloudflare + Netlify)

@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 5, 2026 (rev 7)
+**Last updated:** December 9, 2026 (rev 8)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -75,6 +75,16 @@ description rather than a garbled one.
   listing from the dev server and rebuilds the grid from it, so a newly dropped photo
   appears on refresh with no rebuild. Fails safe to the pre-built grid anywhere the
   listing isn't available (including production).
+- **Local SEO (NWA)** — titles/descriptions lead with product + region; a
+  "what comes out of the shop" list on the home page carries the product vocabulary
+  (cutting boards, charcuterie/grazing boards, cheese & serving boards, end-grain
+  butcher blocks, live-edge, laser-engraved, gift occasions); a "Serving Northwest
+  Arkansas" panel on Contact lists 27 towns; a "Common questions" block captures
+  long-tail queries. `REGION`, `TOWNS` and `PRODUCTS` live in SITE CONSTANTS.
+  Structured data is `["Organization","LocalBusiness"]` with `areaServed` (region +
+  27 towns), `hasOfferCatalog` and `knowsAbout`. **Deliberately no meta-keywords tag**
+  — ignored by Google since 2009 and a spam signal. Visible keyword density is
+  0.4–1.4%, checked; don't push it higher.
 - **SEO** — per-page titles/descriptions/canonicals, Open Graph + Twitter cards, a
   generated 1200×630 share image, JSON-LD (Organization, breadcrumbs, gallery
   ItemList). `sitemap.xml` and `robots.txt` are **derived from the generated pages**
