@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 4, 2026 (rev 5)
+**Last updated:** December 5, 2026 (rev 7)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -51,7 +51,12 @@ description rather than a garbled one.
 - **Gallery** — one flat responsive grid of photographs, built from the folder. No
   categories. **Pictures only**: nothing is printed on the tiles. Each tile is a
   `<button>`, so it is keyboard reachable. The file name supplies `alt` text and the
-  structured-data name.
+  structured-data name. Four across on desktop (4:3 tiles); two across on phones with
+  taller 1:1.25 tiles that suit portrait photos of boards.
+- **Responsive images** — the build writes resized copies to `public/catalog/_web/`
+  (`-grid` 800px for tiles, `-full` 1600px for the viewer) so phones never pull the
+  originals. Needs Pillow; `requirements.txt` + `pip install … || true` in the build
+  command means a failed install serves originals instead of breaking the deploy.
 - **Photo viewer** — click a tile for a full-screen view with no caption. Click the
   photo to zoom 2.5× centred on the click point, then drag to pan. Prev/next arrows,
   keyboard ←/→, swipe (disabled while zoomed), and a "3 / 10" counter. Closes via the
@@ -72,7 +77,10 @@ description rather than a garbled one.
   listing isn't available (including production).
 - **SEO** — per-page titles/descriptions/canonicals, Open Graph + Twitter cards, a
   generated 1200×630 share image, JSON-LD (Organization, breadcrumbs, gallery
-  ItemList), and `sitemap.xml` + `robots.txt` regenerated on every build.
+  ItemList). `sitemap.xml` and `robots.txt` are **derived from the generated pages**
+  at the end of each build: every page is read back for its canonical URL and robots
+  meta, indexable pages are listed in the sitemap, and noindex pages are excluded and
+  added to robots.txt automatically. Adding or removing a page cannot leave them stale.
 
 ---
 
@@ -87,6 +95,10 @@ description rather than a garbled one.
   once. Don't remove the hash without also shortening the cache headers.
 - **Pre-built, not client-rendered.** Pages are generated at build time for speed and
   search ranking. The browser only reads the folder listing on localhost.
+- **Tiles must not rely on CSS `aspect-ratio`.** They use a percentage-padding ratio
+  box. Some phone browsers ignore `aspect-ratio`; when they do, the HTML `width`/`height`
+  attributes of a tall portrait photo take over and the tiles render as unusable vertical
+  slivers. This was a real reported bug — don't "simplify" it back to `aspect-ratio`.
 - **No catalog data file.** `catalog.json` and `Update-Catalog.ps1` were both deleted:
   the folder *is* the catalog. Don't reintroduce a manifest without a reason — the whole
   point is that adding a photo takes no bookkeeping.

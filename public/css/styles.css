@@ -147,7 +147,6 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;color:var(-
    collapse. Modern browsers ignore this block and use aspect-ratio.
    ============================================================ */
 @supports not (aspect-ratio: 1 / 1) {
-  .tile .photo{height:200px;}
   .card img,.card .ph{height:260px;}
 }
 
@@ -247,14 +246,32 @@ html.lb-locked{overflow:hidden;}
 .grid-head h2{font-size:1.9rem;margin:0;}
 .grid-head .count{font-family:var(--hand);font-size:1.25rem;color:var(--ember-d);white-space:nowrap;}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;}
-@media (max-width:700px){.photo-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}}
 .tile{
-  display:block;padding:0;margin:0;width:100%;border:1px solid var(--cream-d);background:var(--paper);
+  position:relative;display:block;padding:0;margin:0;width:100%;
+  border:1px solid var(--cream-d);background:var(--cream-d);
   border-radius:var(--radius);overflow:hidden;cursor:zoom-in;box-shadow:0 4px 14px var(--shadow);
   transition:transform .2s,box-shadow .2s;
 }
+/* The ratio box. A percentage padding is relative to WIDTH, so this reserves
+   a fixed shape for every tile in every browser — no reliance on
+   `aspect-ratio`, which some phone browsers still ignore and which let tall
+   photos stretch the tiles into slivers. */
+.tile::before{content:"";display:block;padding-top:75%;}        /* 4:3 on desktop */
+.tile .photo{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;display:block;
+}
 .tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px var(--shadow);}
-.tile .photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--cream-d);}
+.tile:active{transform:scale(.985);}                            /* tap feedback on touch */
+/* Very old browsers without object-fit: centre the photo rather than squash it */
+@supports not (object-fit: cover){
+  .tile .photo{height:auto;top:50%;transform:translateY(-50%);}
+}
+@media (max-width:700px){
+  .photo-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .tile::before{padding-top:125%;}       /* taller tiles — board photos are portrait */
+  .tile{border-radius:8px;}
+}
 
 /* ============================================================
    Footer — four aligned columns, collapsing cleanly
@@ -333,3 +350,16 @@ html.lb-locked{overflow:hidden;}
 .form-status.is-ok{border-left-color:#4a7c3f;}
 .form-status.is-error{border-left-color:#a33b2a;}
 .form-status a{color:var(--ember-d);}
+
+/* ============================================================
+   Phone: get to the content sooner. Desktop is untouched.
+   ============================================================ */
+@media (max-width:700px){
+  .wrap{padding:0 16px;}
+  .section{padding:46px 0;}
+  .page-hero{padding:34px 0 24px;}
+  .page-hero h1{margin:6px 0 10px;}
+  .page-hero .lede{font-size:1.04rem;line-height:1.55;max-width:38ch;margin-left:auto;margin-right:auto;}
+  .gallery-empty{margin-top:4px;}
+  .note{margin-top:22px;}
+}

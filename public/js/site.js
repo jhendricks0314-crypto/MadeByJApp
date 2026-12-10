@@ -222,7 +222,6 @@ liveRefreshGallery();
       return {
         image: c.dataset.image || (photo ? photo.getAttribute("src") : ""),
         title: c.dataset.title || "",
-        alt: photo ? photo.getAttribute("alt") || "" : "",
         el: c
       };
     });
@@ -234,8 +233,7 @@ liveRefreshGallery();
     resetZoom();
     var it = items[idx];
     lbImg.src = it.image;
-    lbImg.alt = it.alt || (it.title ? it.title + " — handmade wood-burned board by Made by J Woodworking"
-                                    : "Handmade wood-burned board by Made by J Woodworking");
+    lbImg.alt = it.title + " — handmade wood-burned board by Made by J Woodworking";
     lbCount.textContent = (idx + 1) + " / " + items.length;
     var multi = items.length > 1;
     lbPrev.hidden = !multi;

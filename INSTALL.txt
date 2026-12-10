@@ -104,10 +104,19 @@ HOW THE CONTACT FORM SENDS  ***ONE-TIME SETUP NEEDED***
      way" message pointing people at Facebook, Instagram and the contact
      form, so it never looks broken.
 
-  PHOTO SIZE
-     Straight-off-the-phone photos are fine, but they're big. Resizing the
-     long edge to about 1600px before adding them will make the page load
-     noticeably faster for people on phone data.
+  PHOTO SIZE - NOTHING TO DO
+     Add photos straight off the phone or camera. During the build the
+     site makes its own smaller copies (one for the grid, a larger one for
+     the full-screen view) and serves those instead of the originals, so
+     the gallery stays quick on phone data. The copies go in a _web folder
+     that is created for you - you never need to touch it, and it is not
+     committed to git.
+
+  ON A PHONE
+     The gallery shows two photos per row in a taller shape that suits
+     pictures of boards, so you see several at once without scrolling.
+     On a computer it stays four across. Tapping a photo opens it full
+     screen exactly as before.
 
 ------------------------------------------------------------------------
 4) PUTTING CHANGES LIVE

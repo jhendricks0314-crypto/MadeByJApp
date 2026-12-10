@@ -1,0 +1,4 @@
+# Used only to shrink gallery photos to web sizes during the build.
+# If this isn't installed the site still builds — it just serves the
+# original files, which is slower on phones.
+Pillow>=10.0

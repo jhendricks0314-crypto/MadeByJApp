@@ -30,6 +30,20 @@ becomes the photo's `alt` text and structured-data name; camera-style names
 (`IMG_4821.jpg`) are detected and given a generic description instead. Nothing is
 printed on the page — it's photos only.
 
+### Responsive images
+When Pillow is available the build writes resized JPEG copies into
+`public/catalog/_web/` — `-grid` (800px, used by the tiles) and `-full` (1600px, used
+by the viewer) — so phones never download multi-megabyte originals. `requirements.txt`
+installs Pillow and the Netlify build command is `pip install -r requirements.txt || true`,
+so a failed install degrades to serving the originals rather than breaking the deploy.
+`_web/` is git-ignored and regenerated each build.
+
+### Tile shape
+Tiles use a percentage-padding ratio box (`.tile::before{padding-top:…}`), **not** CSS
+`aspect-ratio`. Some phone browsers ignore `aspect-ratio`, and when they do, tall
+portrait photos stretch the tiles into unusable slivers. Desktop is 4:3, phones are a
+taller 1:1.25 that suits portrait photos of boards.
+
 ## Local preview
 
 ```bash
@@ -65,20 +79,9 @@ JavaScript off, the form posts normally and Netlify redirects to `/contact-succe
 
 Generated per page: title, meta description, canonical URL, Open Graph + Twitter card
 tags, and JSON-LD structured data (Organization, breadcrumbs, and an ItemList of the
-gallery). `sitemap.xml` and `robots.txt` are regenerated on every build, so they never
-drift from the real pages. The thank-you page is `noindex` (and deliberately *not*
-blocked in robots.txt, or crawlers could never see the noindex).
+gallery).
 
-- **Location** — `LOCALITY` / `REGION` / `AREA_SERVED` in the SITE CONSTANTS block put
-  "Farmington, AR" into titles, descriptions, the footer, the contact page and the
-  Organization address/areaServed. Set `LOCALITY = ""` to go location-neutral.
-- **Sitemap** — includes every gallery photo as an image-sitemap entry, and a
-  `<lastmod>` taken from git history (not build time, which Google learns to ignore).
-- **Photo sizes** — width/height come from the file header with the standard library,
-  because Netlify's build has no Pillow; without them the gallery shifts as it loads.
-- **Photo names** — camera names, Facebook downloads (`5741..._n.jpg`) and random IDs
-  (`5B0bP9m3.jpg`) get a generic alt text, using the sub-folder as the category
-  (`benches/` → "Handmade bench"). A descriptive file name always beats that.
-- **Search Console / Bing** — verify by DNS TXT record in Cloudflare (preferred). If you
-  use the HTML-tag method instead, paste the code into `GOOGLE_SITE_VERIFICATION` /
-  `BING_SITE_VERIFICATION` and rebuild.
+`sitemap.xml` and `robots.txt` are built at the end of each run by reading the generated
+HTML back: each page's own `<link rel="canonical">` supplies the URL and its robots meta
+decides inclusion. Indexable pages go in the sitemap; `noindex` pages are excluded and
+get a `Disallow` line instead. There is no hand-kept page list to fall out of date.
