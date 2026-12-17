@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 16, 2026 (rev 9)
+**Last updated:** December 16, 2026 (rev 10)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -81,6 +81,12 @@ description rather than a garbled one.
   array, `gtag` is a function, the `js` event is pushed, and exactly one tag script
   exists per page. **No privacy/cookie notice exists yet** — Google's terms require
   one; worth adding.
+- **AdSense** — loader (`ca-pub-1601869133057136`) in every page `<head>`, verbatim,
+  after the Google tag. `public/ads.txt` is generated from the same `ADSENSE_ID`
+  constant so the two can't drift. Verified: one tag per page, `async` +
+  `crossorigin="anonymous"`, request fires, ads.txt served as `text/plain`.
+  Not yet approved by Google — a five-page site with an empty gallery is a likely
+  "low value content" rejection until real photos are added.
 - **Local SEO (NWA)** — titles/descriptions lead with product + region; a
   "what comes out of the shop" list on the home page carries the product vocabulary
   (cutting boards, charcuterie/grazing boards, cheese & serving boards, end-grain

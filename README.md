@@ -50,6 +50,13 @@ page, directly after `<meta charset>` / `<meta name="viewport">` — as high in 
 as the encoding declaration allows. Exactly one tag per page; the ID lives in
 `GTM_ID` under SITE CONSTANTS. The snippet is reproduced verbatim as Google supplied it.
 
+## AdSense
+The AdSense loader (`ca-pub-1601869133057136`) is emitted in the `<head>` of every page,
+verbatim as Google supplied it, directly after the Google tag. `public/ads.txt` is
+generated from the same `ADSENSE_ID` constant, so the publisher id in the file and in
+the script can never disagree. Remove both by clearing `ADSENSE_ID` usage in
+`head_and_header()` and the ads.txt block at the end of the build.
+
 ## Local preview
 
 ```bash

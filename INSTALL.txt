@@ -213,7 +213,33 @@ HOW THE CONTACT FORM SENDS  ***ONE-TIME SETUP NEEDED***
   the footer.
 
 ------------------------------------------------------------------------
-8) DNS REMINDER (Cloudflare + Netlify)
+8) GOOGLE ADSENSE
+------------------------------------------------------------------------
+  The AdSense code (ca-pub-1601869133057136) is on every page, inside the
+  <head>, exactly once. It is added automatically at build time.
+
+  An ads.txt file is also generated at the root of the site:
+      google.com, pub-1601869133057136, DIRECT, f08c47fec0942fa0
+  AdSense shows an "Earnings at risk" warning on any domain without one,
+  so it is there from the start. Once live you can confirm it at
+  https://madebyj-woodworking.com/ads.txt
+
+  BEFORE YOU REQUEST REVIEW - WORTH KNOWING:
+   - AdSense approval needs real content. Right now the site is five
+     pages and the gallery is empty. Sites this thin are commonly
+     rejected for "low value content". Adding your photos first makes
+     approval far more likely.
+   - Ads on your own shop site are shown to the people you want buying
+     from you, and Google may well serve ads for other board makers.
+     On a local site with modest traffic the earnings are usually small
+     compared to one commission.
+   - If you only wanted AdSense for site verification, the code above is
+     all you need - you don't have to turn Auto ads on.
+
+  TO REMOVE IT: delete the ADSENSE_ID lines in build_pages.py and rebuild.
+
+------------------------------------------------------------------------
+9) DNS REMINDER (Cloudflare + Netlify)
 ------------------------------------------------------------------------
   Keep the DNS records on "DNS only" (grey cloud, NOT the orange cloud),
   and set SSL/TLS to Full. Proxying through Cloudflare caused a 403 before.

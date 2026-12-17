@@ -21,6 +21,7 @@ INSTAGRAM   = "https://www.instagram.com/madebyj1923/"
 OG_IMAGE    = SITE + "/assets/og-image.png"
 TAGLINE     = "Handmade wood-burned boards, made one at a time."
 GTM_ID      = "GTM-WS7ZCL9J"      # Google tag container — change here, applies site-wide
+ADSENSE_ID  = "ca-pub-1601869133057136"   # AdSense publisher; also drives ads.txt
 
 # ---------------------------------------------------------------- LOCAL SEO
 # Where the shop sells. Listed once in visible copy (Contact) and once in the
@@ -168,6 +169,10 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
     function gtag(){{dataLayer.push(arguments);}}
     gtag('js', new Date());
   </script>
+
+  <!-- Google AdSense ({ADSENSE_ID}) — pasted as Google supplied it. -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_ID}"
+     crossorigin="anonymous"></script>
 
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
@@ -754,5 +759,13 @@ for b in sorted(blocked):
 robots += ["", f"Sitemap: {SITE}/sitemap.xml", ""]
 open(os.path.join(OUT, "robots.txt"), "w").write("\n".join(robots))
 print("wrote robots.txt")
+
+# ---------------------------------------------------------------- ads.txt
+# AdSense flags "Earnings at risk" until the domain publishes an ads.txt naming
+# the publisher. Generated from ADSENSE_ID so the two can never disagree.
+# f08c47fec0942fa0 is Google's own certification-authority id, the same for everyone.
+open(os.path.join(OUT, "ads.txt"), "w").write(
+    f"google.com, {ADSENSE_ID.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
+print("wrote ads.txt")
 
 print("\nAll pages generated.")
