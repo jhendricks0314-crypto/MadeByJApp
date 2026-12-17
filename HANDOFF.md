@@ -1,6 +1,6 @@
 # Made by J Woodworking — Project Handoff
 
-**Last updated:** December 9, 2026 (rev 8)
+**Last updated:** December 16, 2026 (rev 9)
 **What this is:** An informational website for Made by J Woodworking (handmade
 wood-burned boards), deployed on Netlify. This note is for whoever picks it up next.
 
@@ -75,6 +75,12 @@ description rather than a garbled one.
   listing from the dev server and rebuilds the grid from it, so a newly dropped photo
   appears on refresh with no rebuild. Fails safe to the pre-built grid anywhere the
   listing isn't available (including production).
+- **Analytics** — Google tag (`GTM-WS7ZCL9J`) on all five pages, emitted by
+  `head_and_header()` immediately after the charset/viewport metas, verbatim as Google
+  supplied it. ID is the `GTM_ID` constant. Verified in-browser: `dataLayer` is an
+  array, `gtag` is a function, the `js` event is pushed, and exactly one tag script
+  exists per page. **No privacy/cookie notice exists yet** — Google's terms require
+  one; worth adding.
 - **Local SEO (NWA)** — titles/descriptions lead with product + region; a
   "what comes out of the shop" list on the home page carries the product vocabulary
   (cutting boards, charcuterie/grazing boards, cheese & serving boards, end-grain
@@ -132,8 +138,10 @@ Five sweeps, each re-run after fixes, all clean:
 
 1. **Dead references** — 96 local URLs resolve; no leftover cart/Stripe/customize traces.
 2. **JS runtime** — no page errors; nav, carousels and lightbox verified in Chromium.
-   (The only console error is the Google Fonts CDN, which is blocked in the build
-   sandbox and loads fine in production.)
+   The sweep's console filter now inspects each message's `location.url`, so blocked
+   third-party CDNs (Google Fonts, googletagmanager) are correctly separated from real
+   page errors — all sweeps now report a genuine zero. Verified the detector still
+   catches an injected runtime error.
 3. **Responsive** — 4 pages × 9 widths (320→1440). Fixed: contact page overflowed at
    320px (the un-wrappable email address forced the grid wider than the screen); the
    hamburger was 46×22 and too short to tap; "(optional)" rendered below 12px.

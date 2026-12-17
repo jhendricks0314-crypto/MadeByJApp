@@ -44,6 +44,12 @@ Tiles use a percentage-padding ratio box (`.tile::before{padding-top:…}`), **n
 portrait photos stretch the tiles into unusable slivers. Desktop is 4:3, phones are a
 taller 1:1.25 that suits portrait photos of boards.
 
+## Analytics
+The Google tag (container `GTM-WS7ZCL9J`) is emitted by `head_and_header()` on every
+page, directly after `<meta charset>` / `<meta name="viewport">` — as high in the head
+as the encoding declaration allows. Exactly one tag per page; the ID lives in
+`GTM_ID` under SITE CONSTANTS. The snippet is reproduced verbatim as Google supplied it.
+
 ## Local preview
 
 ```bash

@@ -189,7 +189,31 @@ HOW THE CONTACT FORM SENDS  ***ONE-TIME SETUP NEEDED***
         tells Google what the picture is; IMG_4821.jpg tells it nothing.
 
 ------------------------------------------------------------------------
-7) DNS REMINDER (Cloudflare + Netlify)
+7) GOOGLE ANALYTICS / GOOGLE TAG
+------------------------------------------------------------------------
+  The Google tag (container GTM-WS7ZCL9J) is already on every page of the
+  site, near the top of the <head>, exactly once. You don't need to paste
+  it anywhere - it is added automatically whenever the site is built.
+
+  To check it is working once the site is live:
+     - Open the site, then in Tag Manager use Preview, or
+     - In Google Analytics look at Reports -> Realtime while you browse
+       your own site in another tab.
+  Nothing will show up until the site is deployed; it cannot report from
+  a local preview.
+
+  TO CHANGE OR REMOVE IT: edit GTM_ID near the top of build_pages.py and
+  rebuild. Don't paste a second Google tag into the pages - two tags on
+  one page double-count every visit.
+
+  ONE THING YOU OWE YOUR VISITORS (and Google):
+  Google's terms require sites using Analytics to tell visitors that they
+  collect data with cookies. A short privacy note is enough. The site does
+  not have one yet - ask and one can be added as a small page linked from
+  the footer.
+
+------------------------------------------------------------------------
+8) DNS REMINDER (Cloudflare + Netlify)
 ------------------------------------------------------------------------
   Keep the DNS records on "DNS only" (grey cloud, NOT the orange cloud),
   and set SSL/TLS to Full. Proxying through Cloudflare caused a 403 before.

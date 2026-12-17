@@ -20,6 +20,7 @@ FACEBOOK    = "https://www.facebook.com/share/1FU1TnjQFk/"
 INSTAGRAM   = "https://www.instagram.com/madebyj1923/"
 OG_IMAGE    = SITE + "/assets/og-image.png"
 TAGLINE     = "Handmade wood-burned boards, made one at a time."
+GTM_ID      = "GTM-WS7ZCL9J"      # Google tag container — change here, applies site-wide
 
 # ---------------------------------------------------------------- LOCAL SEO
 # Where the shop sells. Listed once in visible copy (Contact) and once in the
@@ -158,6 +159,16 @@ def head_and_header(active, title, desc, canonical_path, robots="index, follow",
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Google tag ({GTM_ID}) — exactly one per page, kept as high in the head as
+       the character-encoding declaration allows. Pasted as Google supplied it. -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){{dataLayer.push(arguments);}}
+    gtag('js', new Date());
+  </script>
+
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{esc(canonical)}">
